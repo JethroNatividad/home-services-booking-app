@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/accordion";
 import StaticMap from "@/components/static-map";
 import { Service } from "@/types";
+import { formatMoney } from "@/lib/utils";
 
 interface BookingModalProps {
     isOpen: boolean;
@@ -52,14 +53,24 @@ export function BookingModal({ isOpen, onClose, service }: BookingModalProps) {
         });
     }, [distance]);
 
+    const totalFare =
+        Number(service.initial_fare) +
+        Number(service.fare_per_km) * Number(distance);
+
+    const isPastDate = (date: Date) => {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return date < today;
+    };
+
     const handleSubmit: FormEventHandler = (e) => {
         e.preventDefault();
         const bookingDate = new Date(data.date);
         const [hours, minutes] = data.time.split(":");
         bookingDate.setHours(parseInt(hours), parseInt(minutes));
         post(route("bookings.store"), {
-            onFinish: () => {
-                toast("Booking has been created", {
+            onSuccess: () => {
+                toast.success("Booking created", {
                     description: format(
                         bookingDate,
                         "EEEE, MMMM d, yyyy 'at' h:mm a"
@@ -86,17 +97,20 @@ export function BookingModal({ isOpen, onClose, service }: BookingModalProps) {
                     setDistance={setDistance}
                 />
             </div>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
-                    <DialogTitle>Book Service</DialogTitle>
+                    <DialogTitle>Book service</DialogTitle>
                     <DialogDescription>
-                        Select a date and time to book {service.name}
+                        Select a date and time to book {service.name}.
                     </DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleSubmit}>
-                    <div className="grid gap-4 py-4">
-                        <div className="grid gap-2">
-                            <Label htmlFor="date">Date</Label>
+                <form
+                    onSubmit={handleSubmit}
+                    className="flex min-h-0 flex-1 flex-col"
+                >
+                    <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5">
+                        <div className="space-y-2">
+                            <Label>Date</Label>
                             <Calendar
                                 mode="single"
                                 selected={data.date}
@@ -110,100 +124,100 @@ export function BookingModal({ isOpen, onClose, service }: BookingModalProps) {
                                         setData("date", newDate);
                                     }
                                 }}
-                                disabled={(date) => date < new Date()}
-                                className="rounded-md border w-fit"
+                                disabled={isPastDate}
+                                className="rounded-lg border"
                             />
-
                             {errors.date && (
                                 <p className="text-sm text-destructive">
                                     {errors.date}
                                 </p>
                             )}
                         </div>
-                        <div className="grid gap-2">
+
+                        <div className="space-y-2">
                             <Label htmlFor="time">Time</Label>
                             <Input
                                 id="time"
                                 type="time"
+                                required
                                 value={data.time}
                                 onChange={(e) =>
                                     setData("time", e.target.value)
                                 }
                             />
                             {errors.time && (
-                                <div className="text-red-500 text-sm">
+                                <p className="text-sm text-destructive">
                                     {errors.time}
-                                </div>
+                                </p>
                             )}
                         </div>
-                        <div className="grid gap-2">
-                            <Accordion type="single" collapsible>
-                                <AccordionItem value="item-1">
-                                    <AccordionTrigger>Fare</AccordionTrigger>
-                                    <AccordionContent className="grid gap-2">
-                                        <div>
-                                            <span className="text-muted-foreground">
-                                                Base Fare
-                                            </span>
-                                            <span className="float-right">
-                                                ₱{service.initial_fare}
-                                            </span>
-                                        </div>
-                                        <div>
-                                            <span className="text-muted-foreground">
-                                                Fare per km
-                                            </span>
-                                            <span className="float-right">
-                                                ₱{service.fare_per_km}
-                                            </span>
-                                        </div>
-                                        <div>
-                                            <span className="text-muted-foreground">
-                                                Distance
-                                            </span>
-                                            <span className="float-right">
-                                                {distance} km
-                                            </span>
-                                        </div>
 
-                                        <div>
-                                            <span className="text-muted-foreground">
-                                                Total
-                                            </span>
-                                            <span className="float-right">
-                                                ₱
-                                                {(
-                                                    Number(
-                                                        service.initial_fare
-                                                    ) +
-                                                    Number(
-                                                        service.fare_per_km
-                                                    ) *
-                                                        Number(distance)
-                                                ).toFixed(2)}
-                                            </span>
-                                        </div>
-                                        <div className="h-32">
-                                            <StaticMap
-                                                from={{
-                                                    lat: Number(
-                                                        service.user.lat
-                                                    ),
-                                                    lng: Number(
-                                                        service.user.lng
-                                                    ),
-                                                }}
-                                                to={{
-                                                    lat: Number(user.lat),
-                                                    lng: Number(user.lng),
-                                                }}
-                                            />
-                                        </div>
-                                    </AccordionContent>
-                                </AccordionItem>
-                            </Accordion>
+                        <div className="space-y-2.5 rounded-lg border bg-muted/30 p-4 text-sm">
+                            <div className="flex items-center justify-between">
+                                <span className="text-muted-foreground">
+                                    Base fare
+                                </span>
+                                <span>
+                                    ₱
+                                    {formatMoney(
+                                        Number(service.initial_fare)
+                                    )}
+                                </span>
+                            </div>
+                            <div className="flex items-center justify-between">
+                                <span className="text-muted-foreground">
+                                    Fare per km
+                                </span>
+                                <span>
+                                    ₱
+                                    {formatMoney(
+                                        Number(service.fare_per_km)
+                                    )}
+                                </span>
+                            </div>
+                            <div className="flex items-center justify-between">
+                                <span className="text-muted-foreground">
+                                    Distance
+                                </span>
+                                <span>{distance.toFixed(1)} km</span>
+                            </div>
+                            <div className="border-t" />
+                            <div className="flex items-center justify-between text-base font-semibold">
+                                <span>Total</span>
+                                <span>₱{formatMoney(totalFare)}</span>
+                            </div>
                         </div>
+
+                        <Accordion type="single" collapsible>
+                            <AccordionItem
+                                value="route"
+                                className="rounded-lg border border-b px-4"
+                            >
+                                <AccordionTrigger className="py-3 text-sm">
+                                    View route map
+                                </AccordionTrigger>
+                                <AccordionContent>
+                                    <div className="h-56 overflow-hidden rounded-lg border">
+                                        <StaticMap
+                                            from={{
+                                                lat: Number(
+                                                    service.user.lat
+                                                ),
+                                                lng: Number(
+                                                    service.user.lng
+                                                ),
+                                            }}
+                                            to={{
+                                                lat: Number(user.lat),
+                                                lng: Number(user.lng),
+                                            }}
+                                        />
+                                    </div>
+                                </AccordionContent>
+                            </AccordionItem>
+                        </Accordion>
                     </div>
+
                     <DialogFooter>
                         <Button
                             type="button"

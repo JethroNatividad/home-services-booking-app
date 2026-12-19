@@ -24,14 +24,7 @@ import { ColumnDef, Row } from "@tanstack/react-table";
 import { format } from "date-fns";
 import { ArrowUpDown, LucideMoreHorizontal } from "lucide-react";
 import { useState } from "react";
-import {
-    Dialog,
-    DialogContent,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-} from "@/components/ui/dialog";
-import StaticMap from "@/components/static-map";
+import { UserDetailsDialog } from "@/components/user-details-dialog";
 import { BookingStatusBadge } from "@/components/booking-status-badge";
 import { formatMoney } from "@/lib/utils";
 
@@ -155,91 +148,36 @@ const ActionsCell = ({ row }: { row: Row<Booking> }) => {
 const ProviderCell = ({ row }: { row: Row<Booking> }) => {
     const currentUser = usePage().props.auth.user;
     return (
-        <Dialog>
-            <DialogTrigger className="rounded text-left font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
-                <span>
-                    {row.original.service.user.first_name}{" "}
-                    {row.original.service.user.middle_name}{" "}
-                    {row.original.service.user.last_name}
-                </span>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>
-                        Service Provider {row.original.service.user.first_name}{" "}
-                        {row.original.service.user.middle_name}{" "}
-                        {row.original.service.user.last_name}
-                    </DialogTitle>
-                </DialogHeader>
-                <div>
-                    <p>
-                        <strong>Email:</strong>{" "}
-                        {row.original.service.user.email}
-                    </p>
-                    <p>
-                        <strong>Phone:</strong>{" "}
-                        {row.original.service.user.contact_number}
-                    </p>
-                    <p>
-                        <strong>Address:</strong>{" "}
-                        {row.original.service.user.address}
-                    </p>
-                    <StaticMap
-                        from={{
-                            lat: Number(currentUser.lat),
-                            lng: Number(currentUser.lng),
-                        }}
-                        to={{
-                            lat: Number(row.original.service.user.lat),
-                            lng: Number(row.original.service.user.lng),
-                        }}
-                    />
-                </div>
-            </DialogContent>
-        </Dialog>
+        <UserDetailsDialog
+            role="Service provider"
+            user={row.original.service.user}
+            from={{
+                lat: Number(currentUser.lat),
+                lng: Number(currentUser.lng),
+            }}
+            to={{
+                lat: Number(row.original.service.user.lat),
+                lng: Number(row.original.service.user.lng),
+            }}
+        />
     );
 };
 
 const CustomerCell = ({ row }: { row: Row<Booking> }) => {
-    const currentUser = row.original.user;
+    const customer = row.original.user;
     return (
-        <Dialog>
-            <DialogTrigger className="rounded text-left font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
-                <span>
-                    {currentUser.first_name} {currentUser.middle_name}{" "}
-                    {currentUser.last_name}
-                </span>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>
-                        Customer {currentUser.first_name}{" "}
-                        {currentUser.middle_name} {currentUser.last_name}
-                    </DialogTitle>
-                </DialogHeader>
-                <div>
-                    <p>
-                        <strong>Email:</strong> {currentUser.email}
-                    </p>
-                    <p>
-                        <strong>Phone:</strong> {currentUser.contact_number}
-                    </p>
-                    <p>
-                        <strong>Address:</strong> {currentUser.address}
-                    </p>
-                    <StaticMap
-                        from={{
-                            lat: Number(currentUser.lat),
-                            lng: Number(currentUser.lng),
-                        }}
-                        to={{
-                            lat: Number(row.original.service.user.lat),
-                            lng: Number(row.original.service.user.lng),
-                        }}
-                    />
-                </div>
-            </DialogContent>
-        </Dialog>
+        <UserDetailsDialog
+            role="Customer"
+            user={customer}
+            from={{
+                lat: Number(customer.lat),
+                lng: Number(customer.lng),
+            }}
+            to={{
+                lat: Number(row.original.service.user.lat),
+                lng: Number(row.original.service.user.lng),
+            }}
+        />
     );
 };
 

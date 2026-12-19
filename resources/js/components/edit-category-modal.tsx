@@ -40,15 +40,18 @@ const EditCategoryModal = ({ isOpen, onClose, category }: Props) => {
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
                     <DialogTitle>Edit category</DialogTitle>
                     <DialogDescription>
                         Update the name or description for this category.
                     </DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleSubmit}>
-                    <div className="grid gap-4 py-4">
+                <form
+                    onSubmit={handleSubmit}
+                    className="flex min-h-0 flex-1 flex-col"
+                >
+                    <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-6 py-5">
                         <div className="space-y-2">
                             <Label htmlFor="name">Name</Label>
                             <Input

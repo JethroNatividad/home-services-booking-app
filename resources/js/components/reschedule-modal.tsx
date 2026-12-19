@@ -57,9 +57,9 @@ export function RescheduleModal({
         <Dialog open={isOpen} onOpenChange={onClose}>
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                    <DialogTitle>Book Service</DialogTitle>
+                    <DialogTitle>Reschedule booking</DialogTitle>
                     <DialogDescription>
-                        Select a date and time to reschedule
+                        Select a new date and time for this booking.
                     </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSubmit}>
@@ -85,9 +85,9 @@ export function RescheduleModal({
                             />
 
                             {errors.date && (
-                                <div className="text-red-500 text-sm">
+                                <p className="text-sm text-destructive">
                                     {errors.date}
-                                </div>
+                                </p>
                             )}
                         </div>
                         <div className="grid gap-2">
@@ -101,14 +101,23 @@ export function RescheduleModal({
                                 }
                             />
                             {errors.time && (
-                                <div className="text-red-500 text-sm">
+                                <p className="text-sm text-destructive">
                                     {errors.time}
-                                </div>
+                                </p>
                             )}
                         </div>
                     </div>
                     <DialogFooter>
-                        <Button type="submit">Confirm Reschedule</Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={onClose}
+                        >
+                            Cancel
+                        </Button>
+                        <Button type="submit" disabled={processing}>
+                            {processing ? "Saving..." : "Confirm reschedule"}
+                        </Button>
                     </DialogFooter>
                 </form>
             </DialogContent>

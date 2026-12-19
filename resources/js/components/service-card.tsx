@@ -1,15 +1,11 @@
-import { Star, User } from "lucide-react";
+import { ImageIcon, Star, User } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import {
-    Card,
-    CardContent,
-    CardFooter,
-    CardHeader,
-} from "@/components/ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Service } from "@/types";
 import { Link, usePage } from "@inertiajs/react";
 import { Button } from "./ui/button";
+import { formatMoney } from "@/lib/utils";
 import {
     AlertDialog,
     AlertDialogAction,
@@ -34,81 +30,92 @@ export default function ServiceCard({
     id,
 }: Service) {
     const currentUser = usePage().props.auth.user;
-
-    const truncatedDescription =
-        description.length > 100
-            ? `${description.substring(0, 97)}...`
-            : description;
+    const canManage = currentUser.id === user.id || currentUser.role === "admin";
+    const hasImage = images?.length > 0;
 
     return (
-        <Card className="w-full max-w-sm overflow-hidden">
+        <Card className="group flex h-full flex-col overflow-hidden transition-shadow hover:shadow-md">
             <Link href={route("services.show", { service: id })}>
-                <CardHeader className="p-0">
-                    <div className="relative h-48 w-full">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+                    {hasImage ? (
                         <img
-                            src={images?.length > 0 ? images[0] : ""}
+                            src={images[0]}
                             alt={name}
-                            className="transition-transform duration-300 ease-in-out hover:scale-105 object-cover w-full h-full"
+                            loading="lazy"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                         />
-                    </div>
-                </CardHeader>
-                <CardContent className="p-4">
-                    <div className="flex items-center space-x-2 mb-2">
-                        <User className="h-4 w-4" />
-                        <span className="text-sm text-muted-foreground">
-                            {user.first_name} {user.middle_name}{" "}
-                            {user.last_name}
+                    ) : (
+                        <div className="flex h-full w-full items-center justify-center text-muted-foreground">
+                            <ImageIcon className="h-8 w-8" />
+                        </div>
+                    )}
+                    <Badge
+                        variant="secondary"
+                        className="absolute left-3 top-3 bg-background/90 backdrop-blur"
+                    >
+                        {category.name}
+                    </Badge>
+                </div>
+                <CardContent className="flex flex-1 flex-col gap-2.5 p-5">
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                        <User className="h-3.5 w-3.5" />
+                        <span className="truncate">
+                            {user.first_name} {user.last_name}
                         </span>
                     </div>
-                    <h3 className="font-semibold text-lg mb-2">{name}</h3>
-                    <p className="text-sm text-muted-foreground mb-4">
-                        {truncatedDescription}
+                    <h3 className="line-clamp-1 text-base font-semibold">
+                        {name}
+                    </h3>
+                    <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+                        {description}
                     </p>
-                    <div className="flex justify-between items-center mb-4">
-                        <span className="font-bold text-lg">₱{price}</span>
-                        <Badge variant="secondary">{category.name}</Badge>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                        {[...Array(5)].map((_, i) => (
-                            <Star
-                                key={i}
-                                className={`h-4 w-4 ${
-                                    i < Math.floor(rating)
-                                        ? "text-yellow-400 fill-yellow-400"
-                                        : "text-gray-300"
-                                }`}
-                            />
-                        ))}
-                        <span className="text-sm text-muted-foreground ml-2">
-                            {rating}
-                        </span>
-                        <span className="text-sm text-muted-foreground ml-2">
-                            ({review_count} reviews)
-                        </span>
+                    <div className="mt-auto flex items-end justify-between pt-3">
+                        <div>
+                            <p className="text-xs text-muted-foreground">
+                                Starts at
+                            </p>
+                            <p className="text-lg font-bold">
+                                ₱{formatMoney(Number(price))}
+                            </p>
+                        </div>
+                        <div className="flex items-center gap-1 text-sm">
+                            <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
+                            <span className="font-medium">
+                                {Number(rating || 0).toFixed(1)}
+                            </span>
+                            <span className="text-muted-foreground">
+                                ({review_count})
+                            </span>
+                        </div>
                     </div>
                 </CardContent>
             </Link>
-            {(currentUser.id === user.id || currentUser.role === "admin") && (
-                <CardFooter className="p-4 space-x-4">
-                    <Button asChild>
+            {canManage && (
+                <CardFooter className="flex gap-2 border-t bg-muted/40 px-5 py-3">
+                    <Button
+                        asChild
+                        size="sm"
+                        variant="outline"
+                        className="flex-1"
+                    >
                         <Link href={route("services.edit", { service: id })}>
                             Edit
                         </Link>
                     </Button>
 
                     <AlertDialog>
-                        <Button variant="destructive" asChild>
+                        <Button variant="destructive" size="sm" asChild>
                             <AlertDialogTrigger>Delete</AlertDialogTrigger>
                         </Button>
                         <AlertDialogContent>
                             <AlertDialogHeader>
                                 <AlertDialogTitle>
-                                    Are you absolutely sure?
+                                    Delete this service?
                                 </AlertDialogTitle>
                                 <AlertDialogDescription>
-                                    This action cannot be undone. This will
-                                    permanently delete this service from the
-                                    database.
+                                    This action cannot be undone. The service
+                                    and its bookings will be permanently
+                                    removed.
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>

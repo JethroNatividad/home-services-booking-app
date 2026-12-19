@@ -32,6 +32,8 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog";
 import StaticMap from "@/components/static-map";
+import { BookingStatusBadge } from "@/components/booking-status-badge";
+import { formatMoney } from "@/lib/utils";
 
 const ActionsCell = ({ row }: { row: Row<Booking> }) => {
     const [rescheduleOpen, setRescheduleOpen] = useState(false);
@@ -154,12 +156,12 @@ const UserCell = ({ row }: { row: Row<Booking> }) => {
     const currentUser = usePage().props.auth.user;
     return (
         <Dialog>
-            <DialogTrigger>
-                <p className="underline text-blue-500">
+            <DialogTrigger className="rounded text-left font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+                <span>
                     {row.original.service.user.first_name}{" "}
                     {row.original.service.user.middle_name}{" "}
                     {row.original.service.user.last_name}
-                </p>
+                </span>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
@@ -240,7 +242,7 @@ export const columns: ColumnDef<Booking>[] = [
         cell: ({ row }) => {
             return (
                 <Link
-                    className="underline text-blue-500"
+                    className="font-medium text-primary hover:underline"
                     href={route("services.show", row.original.service.id)}
                 >
                     {row.original.service.name}
@@ -270,14 +272,14 @@ export const columns: ColumnDef<Booking>[] = [
         accessorKey: "service.price",
         header: "Price",
         cell: ({ row }) => {
-            return `₱${row.original.service.price}`;
+            return `₱${formatMoney(Number(row.original.service.price))}`;
         },
     },
     {
         accessorKey: "fare",
         header: "Fare",
         cell: ({ row }) => {
-            return `₱${row.original.fare}`;
+            return `₱${formatMoney(Number(row.original.fare))}`;
         },
     },
 
@@ -289,6 +291,9 @@ export const columns: ColumnDef<Booking>[] = [
     {
         accessorKey: "status",
         header: "Status",
+        cell: ({ row }) => (
+            <BookingStatusBadge status={row.original.status} />
+        ),
     },
     {
         id: "actions",

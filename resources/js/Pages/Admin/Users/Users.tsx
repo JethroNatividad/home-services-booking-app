@@ -1,7 +1,7 @@
+import PageHeader from "@/components/page-header";
 import Layout from "@/layouts/Layout";
 import { User } from "@/types";
-import React from "react";
-import { DataTable } from "./data-table";
+import { DataTable } from "@/components/data-table";
 import { columns } from "./columns";
 
 type Props = {
@@ -11,12 +11,11 @@ type Props = {
 const Users = ({ users }: Props) => {
     return (
         <Layout>
-            <div>
-                <h1 className="text-xl mb-4">Users</h1>
-                <div>
-                    <DataTable columns={columns} data={users} />
-                </div>
-            </div>
+            <PageHeader
+                title="Users"
+                description="Manage customer and provider accounts."
+            />
+            <DataTable columns={columns} data={users} />
         </Layout>
     );
 };

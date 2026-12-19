@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
     Select,
     SelectContent,
@@ -7,7 +8,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { Head, Link, useForm } from "@inertiajs/react";
+import AuthLayout from "@/layouts/AuthLayout";
+import { Link, useForm } from "@inertiajs/react";
 import { FormEventHandler } from "react";
 
 type Props = {
@@ -15,7 +17,7 @@ type Props = {
 };
 
 const Register = ({ role }: Props) => {
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const { data, setData, post, processing, errors } = useForm({
         role,
         first_name: "",
         last_name: "",
@@ -31,192 +33,180 @@ const Register = ({ role }: Props) => {
     };
 
     return (
-        <div className="flex items-center justify-center min-h-screen dark:bg-primary bg-primary/5 py-6">
-            <Head title="Sign Up" />
-
-            <form
-                onSubmit={handleSubmit}
-                className="border bg-white p-6 rounded-md w-full max-w-md"
-            >
-                <div className="mb-4">
-                    <h1 className="text-xl font-medium">Sign Up</h1>
+        <AuthLayout
+            title="Sign up"
+            heading="Create your account"
+            description="Join as a customer or offer your services as a provider."
+        >
+            <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="space-y-2">
+                    <Label htmlFor="role">I am a</Label>
+                    <Select
+                        onValueChange={(value) =>
+                            setData("role", value as Props["role"])
+                        }
+                        value={data.role}
+                    >
+                        <SelectTrigger id="role">
+                            <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="customer">
+                                Customer looking for services
+                            </SelectItem>
+                            <SelectItem value="service_provider">
+                                Service provider
+                            </SelectItem>
+                        </SelectContent>
+                    </Select>
+                    {errors.role && (
+                        <p className="text-sm text-destructive">
+                            {errors.role}
+                        </p>
+                    )}
                 </div>
 
-                <div className="space-y-4">
-                    <div className="w-full space-y-2">
-                        <label htmlFor="role" className="block text-sm">
-                            Role
-                        </label>
-                        <Select
-                            onValueChange={(value) => {
-                                setData(
-                                    "role",
-                                    value as "service_provider" | "customer"
-                                );
-                            }}
-                            value={data.role}
-                        >
-                            <SelectTrigger>
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="customer">
-                                    Customer
-                                </SelectItem>
-                                <SelectItem value="service_provider">
-                                    Service Provider
-                                </SelectItem>
-                            </SelectContent>
-                        </Select>
-                        {errors.role && (
-                            <div className="text-red-500 text-sm">
-                                {errors.role}
-                            </div>
-                        )}
-                    </div>
-
-                    <div className="w-full space-y-2">
-                        <label htmlFor="first_name" className="block text-sm">
-                            First Name
-                        </label>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                        <Label htmlFor="first_name">First name</Label>
                         <Input
                             id="first_name"
                             type="text"
+                            autoComplete="given-name"
                             value={data.first_name}
                             onChange={(e) =>
                                 setData("first_name", e.target.value)
                             }
                             placeholder="Juan"
-                            className="w-full"
                         />
                         {errors.first_name && (
-                            <div className="text-red-500 text-sm">
+                            <p className="text-sm text-destructive">
                                 {errors.first_name}
-                            </div>
+                            </p>
                         )}
                     </div>
 
-                    <div className="w-full space-y-2">
-                        <label htmlFor="middle_name" className="block text-sm">
-                            Middle Name (Optional)
-                        </label>
-                        <Input
-                            id="middle_name"
-                            type="text"
-                            value={data.middle_name}
-                            onChange={(e) =>
-                                setData("middle_name", e.target.value)
-                            }
-                            placeholder="Dela"
-                            className="w-full"
-                        />
-                        {errors.middle_name && (
-                            <div className="text-red-500 text-sm">
-                                {errors.middle_name}
-                            </div>
-                        )}
-                    </div>
-
-                    <div className="w-full space-y-2">
-                        <label htmlFor="last_name" className="block text-sm">
-                            Last Name
-                        </label>
+                    <div className="space-y-2">
+                        <Label htmlFor="last_name">Last name</Label>
                         <Input
                             id="last_name"
                             type="text"
+                            autoComplete="family-name"
                             value={data.last_name}
                             onChange={(e) =>
                                 setData("last_name", e.target.value)
                             }
                             placeholder="Cruz"
-                            className="w-full"
                         />
                         {errors.last_name && (
-                            <div className="text-red-500 text-sm">
+                            <p className="text-sm text-destructive">
                                 {errors.last_name}
-                            </div>
+                            </p>
                         )}
                     </div>
+                </div>
 
-                    <div className="w-full space-y-2">
-                        <label htmlFor="email" className="block text-sm">
-                            Email
-                        </label>
-                        <Input
-                            id="email"
-                            type="email"
-                            value={data.email}
-                            onChange={(e) => setData("email", e.target.value)}
-                            placeholder="example@email.com"
-                            className="w-full"
-                        />
-                        {errors.email && (
-                            <div className="text-red-500 text-sm">
-                                {errors.email}
-                            </div>
-                        )}
-                    </div>
+                <div className="space-y-2">
+                    <Label htmlFor="middle_name">
+                        Middle name{" "}
+                        <span className="font-normal text-muted-foreground">
+                            (optional)
+                        </span>
+                    </Label>
+                    <Input
+                        id="middle_name"
+                        type="text"
+                        autoComplete="additional-name"
+                        value={data.middle_name}
+                        onChange={(e) =>
+                            setData("middle_name", e.target.value)
+                        }
+                        placeholder="Dela"
+                    />
+                    {errors.middle_name && (
+                        <p className="text-sm text-destructive">
+                            {errors.middle_name}
+                        </p>
+                    )}
+                </div>
 
-                    <div className="w-full space-y-2">
-                        <label htmlFor="password" className="block text-sm">
-                            Password
-                        </label>
+                <div className="space-y-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input
+                        id="email"
+                        type="email"
+                        autoComplete="email"
+                        value={data.email}
+                        onChange={(e) => setData("email", e.target.value)}
+                        placeholder="name@example.com"
+                    />
+                    {errors.email && (
+                        <p className="text-sm text-destructive">
+                            {errors.email}
+                        </p>
+                    )}
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="space-y-2">
+                        <Label htmlFor="password">Password</Label>
                         <Input
                             id="password"
                             type="password"
+                            autoComplete="new-password"
                             value={data.password}
                             onChange={(e) =>
                                 setData("password", e.target.value)
                             }
-                            className="w-full"
                         />
                         {errors.password && (
-                            <div className="text-red-500 text-sm">
+                            <p className="text-sm text-destructive">
                                 {errors.password}
-                            </div>
+                            </p>
                         )}
                     </div>
 
-                    <div className="w-full space-y-2">
-                        <label
-                            htmlFor="confirm_password"
-                            className="block text-sm"
-                        >
-                            Confirm Password
-                        </label>
+                    <div className="space-y-2">
+                        <Label htmlFor="confirm_password">
+                            Confirm password
+                        </Label>
                         <Input
                             id="confirm_password"
                             type="password"
+                            autoComplete="new-password"
                             value={data.confirm_password}
                             onChange={(e) =>
                                 setData("confirm_password", e.target.value)
                             }
-                            className="w-full"
                         />
                         {errors.confirm_password && (
-                            <div className="text-red-500 text-sm">
+                            <p className="text-sm text-destructive">
                                 {errors.confirm_password}
-                            </div>
+                            </p>
                         )}
                     </div>
-
-                    <Button
-                        type="submit"
-                        className="w-full"
-                        disabled={processing}
-                    >
-                        Sign Up
-                    </Button>
-
-                    <div className="text-center text-sm">
-                        Already have an account?{" "}
-                        <Link href={route("login")} className="underline">
-                            Login
-                        </Link>
-                    </div>
                 </div>
+
+                <Button
+                    type="submit"
+                    className="w-full"
+                    size="lg"
+                    disabled={processing}
+                >
+                    {processing ? "Creating account..." : "Create account"}
+                </Button>
+
+                <p className="text-center text-sm text-muted-foreground">
+                    Already have an account?{" "}
+                    <Link
+                        href={route("login")}
+                        className="font-medium text-primary hover:underline"
+                    >
+                        Log in
+                    </Link>
+                </p>
             </form>
-        </div>
+        </AuthLayout>
     );
 };
 

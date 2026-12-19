@@ -17,7 +17,8 @@ import {
     DropdownMenuLabel,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Booking, User } from "@/types";
+import { Badge } from "@/components/ui/badge";
+import { User } from "@/types";
 import { Link } from "@inertiajs/react";
 import { ColumnDef, Row } from "@tanstack/react-table";
 import { format } from "date-fns";
@@ -98,10 +99,27 @@ export const columns: ColumnDef<User>[] = [
     {
         accessorKey: "role",
         header: "Role",
+        cell: ({ row }) => (
+            <Badge variant="secondary" className="capitalize">
+                {row.original.role.replace("_", " ")}
+            </Badge>
+        ),
     },
     {
         accessorKey: "status",
         header: "Status",
+        cell: ({ row }) => (
+            <Badge
+                variant="outline"
+                className={
+                    row.original.status === "active"
+                        ? "border-emerald-200 bg-emerald-50 capitalize text-emerald-800"
+                        : "border-rose-200 bg-rose-50 capitalize text-rose-700"
+                }
+            >
+                {row.original.status}
+            </Badge>
+        ),
     },
     {
         id: "actions",

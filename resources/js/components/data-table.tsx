@@ -17,7 +17,7 @@ import {
     TableHeader,
     TableRow,
 } from "@/components/ui/table";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
     Select,
     SelectContent,
@@ -31,6 +31,7 @@ import {
     ChevronRight,
     ChevronsLeft,
     ChevronsRight,
+    Inbox,
 } from "lucide-react";
 
 interface DataTableProps<TData, TValue> {
@@ -69,11 +70,14 @@ export function DataTable<TData, TValue>({
 
     return (
         <div className="space-y-4">
-            <div className="rounded-md border">
+            <div className="overflow-hidden rounded-xl border bg-card shadow-sm">
                 <Table>
-                    <TableHeader>
+                    <TableHeader className="bg-muted/50">
                         {table.getHeaderGroups().map((headerGroup) => (
-                            <TableRow key={headerGroup.id}>
+                            <TableRow
+                                key={headerGroup.id}
+                                className="hover:bg-transparent"
+                            >
                                 {headerGroup.headers.map((header) => {
                                     return (
                                         <TableHead key={header.id}>
@@ -113,9 +117,20 @@ export function DataTable<TData, TValue>({
                             <TableRow>
                                 <TableCell
                                     colSpan={columns.length}
-                                    className="h-24 text-center"
+                                    className="h-40 text-center"
                                 >
-                                    No results.
+                                    <div className="flex flex-col items-center gap-2 text-muted-foreground">
+                                        <div className="flex h-11 w-11 items-center justify-center rounded-full bg-muted">
+                                            <Inbox className="h-5 w-5" />
+                                        </div>
+                                        <p className="font-medium text-foreground">
+                                            Nothing here yet
+                                        </p>
+                                        <p className="text-sm">
+                                            Records will appear here once
+                                            they&apos;re created.
+                                        </p>
+                                    </div>
                                 </TableCell>
                             </TableRow>
                         )}
@@ -123,40 +138,40 @@ export function DataTable<TData, TValue>({
                 </Table>
             </div>
 
-            <div className="flex items-center justify-between px-2">
-                <div className="flex items-center space-x-2">
-                    <p className="text-sm font-medium">Rows per page</p>
+            <div className="flex flex-col gap-3 px-1 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-2">
+                    <p className="text-sm text-muted-foreground">
+                        Rows per page
+                    </p>
                     <Select
                         value={`${pageSize}`}
                         onValueChange={(value) => {
                             table.setPageSize(Number(value));
                         }}
                     >
-                        <SelectTrigger className="h-8 w-[70px]">
+                        <SelectTrigger className="h-8 w-[72px]">
                             <SelectValue placeholder={pageSize} />
                         </SelectTrigger>
                         <SelectContent side="top">
-                            {[10, 20, 30, 40, 50].map((pageSize) => (
-                                <SelectItem
-                                    key={pageSize}
-                                    value={`${pageSize}`}
-                                >
-                                    {pageSize}
+                            {[10, 20, 30, 40, 50].map((size) => (
+                                <SelectItem key={size} value={`${size}`}>
+                                    {size}
                                 </SelectItem>
                             ))}
                         </SelectContent>
                     </Select>
                 </div>
 
-                <div className="flex items-center space-x-2">
-                    <div className="flex w-[100px] items-center justify-center text-sm font-medium">
+                <div className="flex items-center gap-3">
+                    <p className="text-sm font-medium">
                         Page {table.getState().pagination.pageIndex + 1} of{" "}
-                        {table.getPageCount()}
-                    </div>
-                    <div className="flex items-center space-x-2">
+                        {table.getPageCount() || 1}
+                    </p>
+                    <div className="flex items-center gap-1.5">
                         <Button
                             variant="outline"
                             className="hidden h-8 w-8 p-0 lg:flex"
+                            aria-label="First page"
                             onClick={() => table.setPageIndex(0)}
                             disabled={!table.getCanPreviousPage()}
                         >
@@ -165,6 +180,7 @@ export function DataTable<TData, TValue>({
                         <Button
                             variant="outline"
                             className="h-8 w-8 p-0"
+                            aria-label="Previous page"
                             onClick={() => table.previousPage()}
                             disabled={!table.getCanPreviousPage()}
                         >
@@ -173,6 +189,7 @@ export function DataTable<TData, TValue>({
                         <Button
                             variant="outline"
                             className="h-8 w-8 p-0"
+                            aria-label="Next page"
                             onClick={() => table.nextPage()}
                             disabled={!table.getCanNextPage()}
                         >
@@ -181,6 +198,7 @@ export function DataTable<TData, TValue>({
                         <Button
                             variant="outline"
                             className="hidden h-8 w-8 p-0 lg:flex"
+                            aria-label="Last page"
                             onClick={() =>
                                 table.setPageIndex(table.getPageCount() - 1)
                             }

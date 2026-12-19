@@ -1,5 +1,12 @@
 import { Link } from "@inertiajs/react";
-import { ArrowRight, Briefcase, CalendarDays, Wrench } from "lucide-react";
+import {
+    ArrowRight,
+    CalendarDays,
+    CheckCircle2,
+    ShieldCheck,
+    Star,
+    Wrench,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
@@ -7,179 +14,219 @@ import {
     DropdownMenuItem,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import ApplicationLogo from "@/components/application-logo";
+
+const steps = [
+    {
+        icon: Wrench,
+        title: "Browse and book",
+        description:
+            "Find trusted local professionals for everything from cleaning to repairs.",
+    },
+    {
+        icon: CalendarDays,
+        title: "Pick your schedule",
+        description:
+            "Choose the date and time that works for you, and track the booking.",
+    },
+    {
+        icon: ShieldCheck,
+        title: "Relax and get it done",
+        description:
+            "Your provider arrives, completes the job, and leaves your home better.",
+    },
+];
 
 const Landing = () => {
     return (
-        <div>
-            <header className="fixed left-0 top-0 z-50 h-20 w-full bg-background py-5 shadow-sm">
-                <div className="container mx-auto flex items-center justify-between px-5">
-                    <div>
-                        <h1 className="text-xl">Home Services Booking App</h1>
-                    </div>
+        <div className="min-h-screen bg-background">
+            <header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/70">
+                <div className="container mx-auto flex h-16 items-center justify-between px-4 sm:px-6">
+                    <Link href="/" className="flex items-center gap-2.5">
+                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+                            <ApplicationLogo className="h-4 w-4 fill-current" />
+                        </div>
+                        <span className="text-lg font-semibold tracking-tight">
+                            Home Services
+                        </span>
+                    </Link>
 
-                    <div className="space-x-5">
+                    <div className="flex items-center gap-2 sm:gap-3">
                         <DropdownMenu>
-                            <Button asChild className="px-7 py-5 text-lg">
-                                <DropdownMenuTrigger>
-                                    Sign Up
-                                </DropdownMenuTrigger>
+                            <Button asChild>
+                                <DropdownMenuTrigger>Get started</DropdownMenuTrigger>
                             </Button>
-                            <DropdownMenuContent>
-                                <DropdownMenuItem className="group">
-                                    <Link
-                                        href={route("register", {
-                                            role: "service_provider",
-                                        })}
-                                        className="flex items-center"
-                                    >
-                                        Service Provider
-                                        <ArrowRight className="ml-1 opacity-0 transition-opacity group-hover:opacity-100" />
-                                    </Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem className="group">
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem asChild>
                                     <Link
                                         href={route("register", {
                                             role: "customer",
                                         })}
-                                        className="flex items-center"
+                                        className="flex w-full items-center justify-between gap-4"
                                     >
-                                        Customer
-                                        <ArrowRight className="ml-1 opacity-0 transition-opacity group-hover:opacity-100" />
+                                        Book a service
+                                        <ArrowRight className="h-4 w-4" />
+                                    </Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild>
+                                    <Link
+                                        href={route("register", {
+                                            role: "service_provider",
+                                        })}
+                                        className="flex w-full items-center justify-between gap-4"
+                                    >
+                                        Offer services
+                                        <ArrowRight className="h-4 w-4" />
                                     </Link>
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
 
-                        <Button
-                            variant="outline"
-                            className="px-7 py-5 text-lg"
-                            asChild
-                        >
-                            <Link href={route("login")}>Login</Link>
+                        <Button variant="outline" asChild>
+                            <Link href={route("login")}>Log in</Link>
                         </Button>
                     </div>
                 </div>
             </header>
-            <main className="space-y-60 pb-40 pt-20">
-                <section className="relative mx-auto h-[600px] w-full px-5">
+
+            <main>
+                <section className="relative isolate overflow-hidden border-b">
                     <img
                         src="/images/hero.jpg"
-                        alt="Home Services"
-                        className="object-cover h-full w-full"
+                        alt=""
+                        className="absolute inset-0 h-full w-full object-cover"
                     />
-                    <div className="absolute left-0 top-0 flex h-full w-full items-center justify-center bg-white bg-opacity-25">
-                        <div className="max-w-3xl">
-                            <div className="mb-5">
-                                <h1 className="mb-3 text-5xl font-semibold">
-                                    Effortlessly Connect with Trusted Home
-                                    Service Providers
-                                </h1>
-                                <p className="text-lg">
-                                    Book a professional for your home needs, or
-                                    offer your services in just a few clicks.
-                                </p>
-                            </div>
-                            <div className="space-x-3">
-                                <Button className="px-10 py-5 text-lg" asChild>
-                                    <Link href="/register?role=service_provider">
-                                        Sign Up as a Service Provider
+                    <div className="absolute inset-0 bg-gradient-to-r from-[hsl(195_40%_10%)]/90 via-[hsl(195_40%_12%)]/75 to-[hsl(195_40%_12%)]/40" />
+                    <div className="relative container mx-auto px-4 py-20 sm:px-6 sm:py-28 lg:py-36">
+                        <div className="max-w-2xl text-white">
+                            <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium tracking-wide text-white/90 backdrop-blur">
+                                <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                                Trusted home services in Zamboanga City
+                            </span>
+                            <h1 className="mb-4 text-4xl font-semibold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+                                Home help, booked in minutes.
+                            </h1>
+                            <p className="mb-8 max-w-xl text-base text-white/85 sm:text-lg">
+                                Connect with vetted local professionals for
+                                repairs, cleaning, and more. Upfront fares, easy
+                                scheduling, and real reviews.
+                            </p>
+                            <div className="flex flex-col gap-3 sm:flex-row">
+                                <Button size="lg" asChild>
+                                    <Link href="/register?role=customer">
+                                        Find a service
+                                        <ArrowRight className="h-4 w-4" />
                                     </Link>
                                 </Button>
                                 <Button
+                                    size="lg"
                                     variant="secondary"
-                                    className="px-10 py-5 text-lg"
                                     asChild
                                 >
-                                    <Link href="/register?role=customer">
-                                        Find a Service
+                                    <Link href="/register?role=service_provider">
+                                        Offer your services
                                     </Link>
                                 </Button>
                             </div>
+                            <ul className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/85">
+                                <li className="flex items-center gap-2">
+                                    <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+                                    Verified providers
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+                                    Transparent fares
+                                </li>
+                                <li className="flex items-center gap-2">
+                                    <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+                                    Flexible scheduling
+                                </li>
+                            </ul>
                         </div>
                     </div>
                 </section>
 
-                <section className="container mx-auto px-5">
-                    <h2 className="mb-7 text-center text-3xl font-medium">
-                        How It Works
-                    </h2>
+                <section className="container mx-auto px-4 py-16 sm:px-6 sm:py-20">
+                    <div className="mb-10 max-w-xl">
+                        <h2 className="mb-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+                            How it works
+                        </h2>
+                        <p className="text-muted-foreground">
+                            Three simple steps from needing a hand to getting
+                            the job done.
+                        </p>
+                    </div>
 
-                    <div className="mx-auto grid max-w-7xl grid-cols-3 gap-10">
-                        <div className="relative rounded-md bg-secondary p-7">
-                            <div className="mb-5 w-fit rounded-full border bg-white p-3">
-                                <Wrench />
+                    <div className="grid gap-6 md:grid-cols-3">
+                        {steps.map((step, index) => (
+                            <div
+                                key={step.title}
+                                className="rounded-xl border bg-card p-6 shadow-sm"
+                            >
+                                <div className="mb-4 flex items-center justify-between">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                                        <step.icon className="h-5 w-5" />
+                                    </div>
+                                    <span className="text-sm font-medium text-muted-foreground">
+                                        0{index + 1}
+                                    </span>
+                                </div>
+                                <h3 className="mb-2 text-lg font-semibold">
+                                    {step.title}
+                                </h3>
+                                <p className="text-sm leading-relaxed text-muted-foreground">
+                                    {step.description}
+                                </p>
                             </div>
-                            <h3 className="mb-3 text-3xl font-medium">
-                                Browse and Book Services
-                            </h3>
-                            <p className="">
-                                Find services from skilled professionals for
-                                everything from cleaning to repairs.
-                            </p>
-                        </div>
-
-                        <div className="relative rounded-md bg-secondary p-7">
-                            <div className="mb-5 w-fit rounded-full border bg-white p-3">
-                                <CalendarDays />
-                            </div>
-                            <h3 className="mb-3 text-3xl font-medium">
-                                Schedule with Ease
-                            </h3>
-                            <p className="">
-                                Book services at a time that fits your schedule.
-                            </p>
-                        </div>
-
-                        <div className="relative rounded-md bg-secondary p-7">
-                            <div className="mb-5 w-fit rounded-full border bg-white p-3">
-                                <Briefcase />
-                            </div>
-                            <h3 className="mb-3 text-3xl font-medium">
-                                Offer Your Services
-                            </h3>
-                            <p className="">
-                                Sign up and list your services for customers to
-                                find you.
-                            </p>
-                        </div>
+                        ))}
                     </div>
                 </section>
 
-                <section className="container mx-auto px-5">
-                    <div>
-                        <div className="mb-5">
-                            <h2 className="mb-3 text-center text-5xl font-medium">
-                                Join Us Today
-                            </h2>
-                            <p className="text-center text-xl">
-                                Whether you&apos;re looking for help around the
-                                house or ready to offer your skills, we&apos;ve
-                                got you covered.
-                            </p>
-                        </div>
-                        <div className="mx-auto w-fit space-x-3">
-                            <Button className="px-10 py-5 text-lg" asChild>
-                                <Link href="/register?role=service_provider">
-                                    Become a Service Provider
-                                </Link>
-                            </Button>
+                <section className="container mx-auto px-4 pb-20 sm:px-6">
+                    <div className="rounded-2xl bg-primary px-6 py-12 text-center text-primary-foreground sm:px-12 sm:py-16">
+                        <h2 className="mb-3 text-2xl font-semibold tracking-tight sm:text-3xl">
+                            Ready to get started?
+                        </h2>
+                        <p className="mx-auto mb-8 max-w-xl text-sm text-primary-foreground/80 sm:text-base">
+                            Book a trusted professional for your home, or grow
+                            your business by offering your services.
+                        </p>
+                        <div className="flex flex-col justify-center gap-3 sm:flex-row">
                             <Button
+                                size="lg"
                                 variant="secondary"
-                                className="px-10 py-5 text-lg"
                                 asChild
                             >
                                 <Link href="/register?role=customer">
-                                    Find a Service
+                                    Book a service
+                                </Link>
+                            </Button>
+                            <Button
+                                size="lg"
+                                variant="outline"
+                                className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10 hover:text-primary-foreground"
+                                asChild
+                            >
+                                <Link href="/register?role=service_provider">
+                                    Become a provider
                                 </Link>
                             </Button>
                         </div>
                     </div>
                 </section>
             </main>
-            <footer className="border-t py-7">
-                <div className="container mx-auto">
-                    <p className="text-center">
-                        All rights reserved &copy; {new Date().getFullYear()}
+
+            <footer className="border-t">
+                <div className="container mx-auto flex flex-col items-center justify-between gap-2 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:px-6">
+                    <div className="flex items-center gap-2">
+                        <div className="flex h-6 w-6 items-center justify-center rounded bg-primary text-primary-foreground">
+                            <ApplicationLogo className="h-3 w-3 fill-current" />
+                        </div>
+                        <span>Home Services</span>
+                    </div>
+                    <p>
+                        &copy; {new Date().getFullYear()} Home Services. All
+                        rights reserved.
                     </p>
                 </div>
             </footer>

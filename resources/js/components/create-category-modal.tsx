@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
@@ -28,8 +29,8 @@ const CreateCategoryModal = ({ isOpen, onClose }: Props) => {
     const handleSubmit: FormEventHandler = (e) => {
         e.preventDefault();
         post(route("categories.store"), {
-            onFinish: () => {
-                toast("Category Created");
+            onSuccess: () => {
+                toast.success("Category created");
                 reset();
                 onClose();
             },
@@ -40,11 +41,14 @@ const CreateCategoryModal = ({ isOpen, onClose }: Props) => {
         <Dialog open={isOpen} onOpenChange={onClose}>
             <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                    <DialogTitle>Create Category</DialogTitle>
+                    <DialogTitle>Create category</DialogTitle>
+                    <DialogDescription>
+                        Add a category to group related services.
+                    </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSubmit}>
                     <div className="grid gap-4 py-4">
-                        <div className="w-full space-y-2">
+                        <div className="space-y-2">
                             <Label htmlFor="name">Name</Label>
                             <Input
                                 id="name"
@@ -52,41 +56,44 @@ const CreateCategoryModal = ({ isOpen, onClose }: Props) => {
                                 onChange={(e) =>
                                     setData("name", e.target.value)
                                 }
+                                placeholder="e.g. Plumbing"
                             />
                             {errors.name && (
-                                <div className="text-red-500 text-sm">
+                                <p className="text-sm text-destructive">
                                     {errors.name}
-                                </div>
+                                </p>
                             )}
                         </div>
 
-                        <div className="w-full space-y-2">
-                            <label
-                                htmlFor="description"
-                                className="block text-sm"
-                            >
-                                Description
-                            </label>
-
+                        <div className="space-y-2">
+                            <Label htmlFor="description">Description</Label>
                             <Textarea
                                 id="description"
                                 value={data.description}
                                 onChange={(e) =>
                                     setData("description", e.target.value)
                                 }
-                                placeholder=""
-                                className="w-full"
+                                placeholder="What kind of services belong here?"
                                 rows={4}
                             />
                             {errors.description && (
-                                <div className="text-red-500 text-sm">
+                                <p className="text-sm text-destructive">
                                     {errors.description}
-                                </div>
+                                </p>
                             )}
                         </div>
                     </div>
                     <DialogFooter>
-                        <Button type="submit">Create</Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={onClose}
+                        >
+                            Cancel
+                        </Button>
+                        <Button type="submit" disabled={processing}>
+                            {processing ? "Creating..." : "Create category"}
+                        </Button>
                     </DialogFooter>
                 </form>
             </DialogContent>

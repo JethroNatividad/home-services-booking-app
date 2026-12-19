@@ -23,7 +23,6 @@ import {
 } from "@/components/ui/accordion";
 import StaticMap from "@/components/static-map";
 import { Service } from "@/types";
-import { route } from "../../../../vendor/tightenco/ziggy/src/js";
 
 interface BookingModalProps {
     isOpen: boolean;
@@ -104,12 +103,11 @@ export function BookingModal({ isOpen, onClose, service }: BookingModalProps) {
                                 onSelect={(date) => {
                                     if (date) {
                                         const newDate = new Date(date);
-                                        // set time to date.date time
                                         newDate.setHours(
                                             data.date.getHours(),
                                             data.date.getMinutes()
                                         );
-                                        setData("date", date);
+                                        setData("date", newDate);
                                     }
                                 }}
                                 disabled={(date) => date < new Date()}
@@ -117,9 +115,9 @@ export function BookingModal({ isOpen, onClose, service }: BookingModalProps) {
                             />
 
                             {errors.date && (
-                                <div className="text-red-500 text-sm">
+                                <p className="text-sm text-destructive">
                                     {errors.date}
-                                </div>
+                                </p>
                             )}
                         </div>
                         <div className="grid gap-2">
@@ -207,7 +205,16 @@ export function BookingModal({ isOpen, onClose, service }: BookingModalProps) {
                         </div>
                     </div>
                     <DialogFooter>
-                        <Button type="submit">Confirm Booking</Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={onClose}
+                        >
+                            Cancel
+                        </Button>
+                        <Button type="submit" disabled={processing}>
+                            {processing ? "Booking..." : "Confirm booking"}
+                        </Button>
                     </DialogFooter>
                 </form>
             </DialogContent>

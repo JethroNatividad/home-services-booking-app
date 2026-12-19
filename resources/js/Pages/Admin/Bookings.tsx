@@ -1,7 +1,7 @@
+import PageHeader from "@/components/page-header";
 import Layout from "@/layouts/Layout";
 import { Booking } from "@/types";
-import React from "react";
-import { DataTable } from "./data-table";
+import { DataTable } from "@/components/data-table";
 import { columns } from "./columns";
 
 type Props = {
@@ -11,12 +11,11 @@ type Props = {
 const Bookings = ({ bookings }: Props) => {
     return (
         <Layout>
-            <div>
-                <h1 className="text-xl mb-4">Your Bookings</h1>
-                <div>
-                    <DataTable columns={columns} data={bookings} />
-                </div>
-            </div>
+            <PageHeader
+                title="All bookings"
+                description="Monitor bookings across the platform."
+            />
+            <DataTable columns={columns} data={bookings} />
         </Layout>
     );
 };

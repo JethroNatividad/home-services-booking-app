@@ -96,7 +96,7 @@ const Landing = () => {
                         alt=""
                         className="absolute inset-0 h-full w-full object-cover"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-r from-[hsl(195_40%_10%)]/90 via-[hsl(195_40%_12%)]/75 to-[hsl(195_40%_12%)]/40" />
+                    <div className="absolute inset-0 bg-black opacity-50" />
                     <div className="relative container mx-auto px-4 py-20 sm:px-6 sm:py-28 lg:py-36">
                         <div className="max-w-2xl text-white">
                             <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium tracking-wide text-white/90 backdrop-blur">

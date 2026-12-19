@@ -4,7 +4,11 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
     server: {
-        origin: "http://localhost:5173",
+        origin: "http://localhost:8000",
+        hmr: {
+            clientPort: 8000,
+            path: "/@vite-hmr",
+        },
     },
     plugins: [
         laravel({

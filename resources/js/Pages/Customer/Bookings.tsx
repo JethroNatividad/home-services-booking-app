@@ -1,8 +1,13 @@
 import PageHeader from "@/components/page-header";
 import Layout from "@/layouts/Layout";
 import { Booking } from "@/types";
-import { DataTable } from "@/components/data-table";
-import { columns } from "./columns";
+import { CardGrid } from "@/components/card-grid";
+import { BookingCard } from "@/components/booking-card";
+import {
+    bookingFilters,
+    bookingSortOptions,
+    getBookingSearchText,
+} from "@/lib/booking-list";
 
 type Props = {
     bookings: Booking[];
@@ -15,7 +20,17 @@ const Bookings = ({ bookings }: Props) => {
                 title="Your bookings"
                 description="Track and manage your service bookings."
             />
-            <DataTable columns={columns} data={bookings} />
+            <CardGrid
+                items={bookings}
+                itemName="bookings"
+                searchPlaceholder="Search your bookings..."
+                filters={bookingFilters}
+                sortOptions={bookingSortOptions}
+                getSearchText={getBookingSearchText}
+                renderItem={(booking) => (
+                    <BookingCard booking={booking} viewer="customer" />
+                )}
+            />
         </Layout>
     );
 };

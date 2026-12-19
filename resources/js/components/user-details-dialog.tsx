@@ -6,9 +6,11 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import StaticMap from "@/components/static-map";
+import { getFullName, getInitials } from "@/lib/utils";
 import { User } from "@/types";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { ChevronRight, Mail, MapPin, Phone } from "lucide-react";
 
 type Props = {
     role: string;
@@ -18,9 +20,7 @@ type Props = {
 };
 
 export function UserDetailsDialog({ role, user, from, to }: Props) {
-    const name = [user.first_name, user.middle_name, user.last_name]
-        .filter(Boolean)
-        .join(" ");
+    const name = getFullName(user);
 
     const details = [
         { icon: Mail, label: "Email", value: user.email },
@@ -38,10 +38,28 @@ export function UserDetailsDialog({ role, user, from, to }: Props) {
 
     return (
         <Dialog>
-            <DialogTrigger className="rounded text-left font-medium text-primary hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
-                <span>{name}</span>
+            <DialogTrigger className="group flex w-full items-center gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
+                <Avatar className="h-10 w-10 shrink-0 border border-border/60">
+                    <AvatarFallback className="bg-accent text-xs font-semibold text-accent-foreground">
+                        {getInitials(user)}
+                    </AvatarFallback>
+                </Avatar>
+                <span className="flex min-w-0 flex-1 flex-col">
+                    <span className="truncate font-medium text-foreground group-hover:text-primary group-hover:underline">
+                        {name}
+                    </span>
+                    <span className="truncate text-xs text-muted-foreground">
+                        {user.email}
+                    </span>
+                    {user.contact_number && (
+                        <span className="truncate text-xs text-muted-foreground">
+                            {user.contact_number}
+                        </span>
+                    )}
+                </span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
             </DialogTrigger>
-            <DialogContent className="sm:max-w-xl">
+            <DialogContent className="sm:max-w-2xl">
                 <DialogHeader>
                     <DialogTitle>{role}</DialogTitle>
                     <DialogDescription>{name}</DialogDescription>

@@ -1,3 +1,4 @@
+import PageHeader from "@/components/page-header";
 import Services from "@/components/services";
 import Layout from "@/layouts/Layout";
 import { Category, Service } from "@/types";
@@ -10,10 +11,11 @@ type Props = {
 const Dashboard = ({ services, categories }: Props) => {
     return (
         <Layout>
-            <div>
-                <h1 className="text-xl">Services</h1>
-                <Services services={services} categories={categories} />
-            </div>
+            <PageHeader
+                title="Find a service"
+                description="Book trusted local professionals around Zamboanga City."
+            />
+            <Services services={services} categories={categories} />
         </Layout>
     );
 };

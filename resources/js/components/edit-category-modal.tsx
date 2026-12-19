@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogFooter,
     DialogHeader,
     DialogTitle,
@@ -22,7 +23,7 @@ type Props = {
 };
 
 const EditCategoryModal = ({ isOpen, onClose, category }: Props) => {
-    const { data, setData, put, processing, errors, reset } = useForm({
+    const { data, setData, put, processing, errors } = useForm({
         name: category.name,
         description: category.description,
     });
@@ -30,9 +31,8 @@ const EditCategoryModal = ({ isOpen, onClose, category }: Props) => {
     const handleSubmit: FormEventHandler = (e) => {
         e.preventDefault();
         put(route("categories.update", category.id), {
-            onFinish: () => {
-                toast("Category Updated");
-                reset();
+            onSuccess: () => {
+                toast.success("Category updated");
                 onClose();
             },
         });
@@ -40,13 +40,19 @@ const EditCategoryModal = ({ isOpen, onClose, category }: Props) => {
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
-                    <DialogTitle>Edit Category</DialogTitle>
+                    <DialogTitle>Edit category</DialogTitle>
+                    <DialogDescription>
+                        Update the name or description for this category.
+                    </DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleSubmit}>
-                    <div className="grid gap-4 py-4">
-                        <div className="w-full space-y-2">
+                <form
+                    onSubmit={handleSubmit}
+                    className="flex min-h-0 flex-1 flex-col"
+                >
+                    <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto px-6 py-5">
+                        <div className="space-y-2">
                             <Label htmlFor="name">Name</Label>
                             <Input
                                 id="name"
@@ -56,39 +62,40 @@ const EditCategoryModal = ({ isOpen, onClose, category }: Props) => {
                                 }
                             />
                             {errors.name && (
-                                <div className="text-red-500 text-sm">
+                                <p className="text-sm text-destructive">
                                     {errors.name}
-                                </div>
+                                </p>
                             )}
                         </div>
 
-                        <div className="w-full space-y-2">
-                            <label
-                                htmlFor="description"
-                                className="block text-sm"
-                            >
-                                Description
-                            </label>
-
+                        <div className="space-y-2">
+                            <Label htmlFor="description">Description</Label>
                             <Textarea
                                 id="description"
                                 value={data.description}
                                 onChange={(e) =>
                                     setData("description", e.target.value)
                                 }
-                                placeholder=""
-                                className="w-full"
                                 rows={4}
                             />
                             {errors.description && (
-                                <div className="text-red-500 text-sm">
+                                <p className="text-sm text-destructive">
                                     {errors.description}
-                                </div>
+                                </p>
                             )}
                         </div>
                     </div>
                     <DialogFooter>
-                        <Button type="submit">Edit</Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={onClose}
+                        >
+                            Cancel
+                        </Button>
+                        <Button type="submit" disabled={processing}>
+                            {processing ? "Saving..." : "Save changes"}
+                        </Button>
                     </DialogFooter>
                 </form>
             </DialogContent>

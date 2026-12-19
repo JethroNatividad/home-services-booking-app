@@ -1,26 +1,21 @@
 import BackButton from "@/components/back-button";
+import PageHeader from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
+import { Card, CardContent } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import Layout from "@/layouts/Layout";
-import { Booking, Category, ServiceRating } from "@/types";
+import { ServiceRating } from "@/types";
 import { useForm } from "@inertiajs/react";
-import { ChevronLeft, StarIcon } from "lucide-react";
+import { Star } from "lucide-react";
 import React from "react";
 
 type Props = {
     review: ServiceRating;
 };
 
-const Create = ({ review }: Props) => {
-    const { data, setData, put, processing, errors, reset } = useForm({
+const Edit = ({ review }: Props) => {
+    const { data, setData, put, processing, errors } = useForm({
         rating: review.rating,
         review: review.review,
     });
@@ -32,47 +27,50 @@ const Create = ({ review }: Props) => {
 
     return (
         <Layout>
-            <div className="flex items-center space-x-4">
+            <div className="mb-4">
                 <BackButton />
-                <h1 className="text-xl">
-                    Edit Rating of {review.service.name}
-                </h1>
             </div>
-            <div className="container mx-auto p-4">
-                <form onSubmit={handleSubmit} className="w-full">
-                    <div className="space-y-4">
-                        <div className="w-full space-y-2">
-                            <label htmlFor="role" className="block text-sm">
-                                Rating
-                            </label>
-                            <div className="flex items-center">
+            <PageHeader
+                title={`Edit rating for ${review.service.name}`}
+                description="Update your rating and review."
+            />
+
+            <Card className="max-w-2xl">
+                <CardContent className="p-6">
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                        <div className="space-y-2">
+                            <Label>Rating</Label>
+                            <div className="flex items-center gap-1">
                                 {[1, 2, 3, 4, 5].map((star) => (
                                     <button
                                         key={star}
                                         type="button"
-                                        className={`p-1 ${
-                                            star <= data.rating
-                                                ? "text-yellow-400"
-                                                : "text-gray-300"
+                                        aria-label={`${star} star${
+                                            star > 1 ? "s" : ""
                                         }`}
+                                        aria-pressed={star <= data.rating}
+                                        className="rounded-md p-1 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                                         onClick={() => setData("rating", star)}
                                     >
-                                        <StarIcon className="w-8 h-8" />
+                                        <Star
+                                            className={`h-8 w-8 ${
+                                                star <= data.rating
+                                                    ? "fill-amber-400 text-amber-400"
+                                                    : "text-muted-foreground/40"
+                                            }`}
+                                        />
                                     </button>
                                 ))}
                             </div>
                             {errors.rating && (
-                                <div className="text-red-500 text-sm">
+                                <p className="text-sm text-destructive">
                                     {errors.rating}
-                                </div>
+                                </p>
                             )}
                         </div>
 
-                        <div className="w-full space-y-2">
-                            <label htmlFor="review" className="block text-sm">
-                                Review
-                            </label>
-
+                        <div className="space-y-2">
+                            <Label htmlFor="review">Review</Label>
                             <Textarea
                                 id="review"
                                 value={data.review}
@@ -80,24 +78,25 @@ const Create = ({ review }: Props) => {
                                     setData("review", e.target.value)
                                 }
                                 placeholder="Write your review here..."
-                                className="w-full"
-                                rows={4}
+                                rows={5}
                             />
                             {errors.review && (
-                                <div className="text-red-500 text-sm">
+                                <p className="text-sm text-destructive">
                                     {errors.review}
-                                </div>
+                                </p>
                             )}
                         </div>
 
-                        <Button type="submit" disabled={processing}>
-                            Update
-                        </Button>
-                    </div>
-                </form>
-            </div>
+                        <div className="flex justify-end">
+                            <Button type="submit" disabled={processing}>
+                                {processing ? "Saving..." : "Update review"}
+                            </Button>
+                        </div>
+                    </form>
+                </CardContent>
+            </Card>
         </Layout>
     );
 };
 
-export default Create;
+export default Edit;

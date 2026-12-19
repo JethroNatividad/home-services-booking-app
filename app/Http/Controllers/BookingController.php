@@ -15,7 +15,7 @@ class BookingController extends Controller
      */
     public function customerIndex(Request $request): Response
     {
-        $bookings = Booking::where('user_id', $request->user()->id)->with(['service.user', 'rating'])->orderBy('updated_at', 'desc')->get();
+        $bookings = Booking::where('user_id', $request->user()->id)->with(['user', 'service.user', 'service.category', 'service.ratings', 'rating'])->orderBy('updated_at', 'desc')->get();
 
         return inertia('Customer/Bookings', [
             'bookings' => $bookings,
@@ -27,7 +27,7 @@ class BookingController extends Controller
         // Get all bookings for the service provider user, booking->service->user is the service provider, booking->user is the customer
         $bookings = Booking::whereHas('service', function ($query) use ($request) {
             $query->where('user_id', $request->user()->id);
-        })->with(['user', 'service.user'])->orderBy('updated_at', 'desc')->get();
+        })->with(['user', 'service.user', 'service.category', 'service.ratings', 'rating'])->orderBy('updated_at', 'desc')->get();
 
 
         return inertia('ServiceProvider/Bookings', [
@@ -37,7 +37,7 @@ class BookingController extends Controller
 
     public function adminIndex(): Response
     {
-        $bookings = Booking::with(['service.user', 'user', 'rating'])->orderBy('updated_at', 'desc')->get();
+        $bookings = Booking::with(['user', 'service.user', 'service.category', 'service.ratings', 'rating'])->orderBy('updated_at', 'desc')->get();
 
         return inertia('Admin/Bookings', [
             'bookings' => $bookings,

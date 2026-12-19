@@ -1,19 +1,21 @@
 import ManageServices from "@/components/manage-services";
+import PageHeader from "@/components/page-header";
 import Layout from "@/layouts/Layout";
 import type { Category, Service } from "@/types";
-import React from "react";
 
 type Props = {
     services: Service[];
     categories: Category[];
 };
+
 const Dashboard = ({ services, categories }: Props) => {
     return (
         <Layout>
-            <div>
-                <h1 className="text-xl">Your Services</h1>
-                <ManageServices services={services} categories={categories} />
-            </div>
+            <PageHeader
+                title="Your services"
+                description="Manage the services customers can find and book."
+            />
+            <ManageServices services={services} categories={categories} />
         </Layout>
     );
 };

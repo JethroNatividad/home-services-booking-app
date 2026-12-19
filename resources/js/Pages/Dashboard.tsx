@@ -1,10 +1,15 @@
+import PageHeader from "@/components/page-header";
 import Layout from "@/layouts/Layout";
-import React from "react";
 
-type Props = {};
-
-const Dashboard = (props: Props) => {
-    return <Layout>Dashboard</Layout>;
+const Dashboard = () => {
+    return (
+        <Layout>
+            <PageHeader
+                title="Dashboard"
+                description="Welcome back to Home Services."
+            />
+        </Layout>
+    );
 };
 
 export default Dashboard;

@@ -1,4 +1,4 @@
-import { FormEventHandler, useState } from "react";
+import { FormEventHandler } from "react";
 import { Calendar } from "@/components/ui/calendar";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,11 +27,17 @@ export function RescheduleModal({
     onClose,
     booking,
 }: RescheduleModalProps) {
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const { data, setData, post, processing, errors } = useForm({
         date: new Date(booking.datetime),
         time: format(new Date(booking.datetime), "HH:mm"),
         service_id: booking.service.id,
     });
+
+    const isPastDate = (date: Date) => {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        return date < today;
+    };
 
     const handleSubmit: FormEventHandler = (e) => {
         e.preventDefault();
@@ -40,14 +46,13 @@ export function RescheduleModal({
         bookingDate.setHours(parseInt(hours), parseInt(minutes));
 
         post(route("bookings.reschedule", booking.id), {
-            onFinish: () => {
-                toast("Booking Rescheduled", {
+            onSuccess: () => {
+                toast.success("Booking rescheduled", {
                     description: format(
                         bookingDate,
                         "EEEE, MMMM d, yyyy 'at' h:mm a"
                     ),
                 });
-                reset();
                 onClose();
             },
         });
@@ -55,24 +60,26 @@ export function RescheduleModal({
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-xl">
                 <DialogHeader>
-                    <DialogTitle>Book Service</DialogTitle>
+                    <DialogTitle>Reschedule booking</DialogTitle>
                     <DialogDescription>
-                        Select a date and time to reschedule
+                        Choose a new date and time for {booking.service.name}.
                     </DialogDescription>
                 </DialogHeader>
-                <form onSubmit={handleSubmit}>
-                    <div className="grid gap-4 py-4">
-                        <div className="grid gap-2">
-                            <Label htmlFor="date">Date</Label>
+                <form
+                    onSubmit={handleSubmit}
+                    className="flex min-h-0 flex-1 flex-col"
+                >
+                    <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5">
+                        <div className="space-y-2">
+                            <Label>Date</Label>
                             <Calendar
                                 mode="single"
                                 selected={data.date}
                                 onSelect={(date) => {
                                     if (date) {
                                         const newDate = new Date(date);
-                                        // set time to date.date time
                                         newDate.setHours(
                                             data.date.getHours(),
                                             data.date.getMinutes()
@@ -80,35 +87,44 @@ export function RescheduleModal({
                                         setData("date", newDate);
                                     }
                                 }}
-                                disabled={(date) => date < new Date()}
-                                className="rounded-md border w-fit"
+                                disabled={isPastDate}
+                                className="rounded-lg border"
                             />
-
                             {errors.date && (
-                                <div className="text-red-500 text-sm">
+                                <p className="text-sm text-destructive">
                                     {errors.date}
-                                </div>
+                                </p>
                             )}
                         </div>
-                        <div className="grid gap-2">
+                        <div className="space-y-2">
                             <Label htmlFor="time">Time</Label>
                             <Input
                                 id="time"
                                 type="time"
+                                required
                                 value={data.time}
                                 onChange={(e) =>
                                     setData("time", e.target.value)
                                 }
                             />
                             {errors.time && (
-                                <div className="text-red-500 text-sm">
+                                <p className="text-sm text-destructive">
                                     {errors.time}
-                                </div>
+                                </p>
                             )}
                         </div>
                     </div>
                     <DialogFooter>
-                        <Button type="submit">Confirm Reschedule</Button>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={onClose}
+                        >
+                            Cancel
+                        </Button>
+                        <Button type="submit" disabled={processing}>
+                            {processing ? "Saving..." : "Confirm reschedule"}
+                        </Button>
                     </DialogFooter>
                 </form>
             </DialogContent>

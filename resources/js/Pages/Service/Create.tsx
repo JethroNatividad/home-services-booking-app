@@ -1,6 +1,9 @@
 import BackButton from "@/components/back-button";
+import PageHeader from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
     Select,
     SelectContent,
@@ -8,10 +11,11 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import Layout from "@/layouts/Layout";
 import { Category } from "@/types";
 import { useForm } from "@inertiajs/react";
-import { ChevronLeft } from "lucide-react";
+import { Link } from "@inertiajs/react";
 import React from "react";
 
 type Props = {
@@ -19,7 +23,7 @@ type Props = {
 };
 
 const Create = ({ categories }: Props) => {
-    const { data, setData, post, processing, errors, reset } = useForm({
+    const { data, setData, post, processing, errors } = useForm({
         category_id: "",
         name: "",
         description: "",
@@ -36,8 +40,9 @@ const Create = ({ categories }: Props) => {
         formData.append("name", data.name);
         formData.append("description", data.description);
         formData.append("price", data.price);
+        formData.append("initial_fare", data.initial_fare);
+        formData.append("fare_per_km", data.fare_per_km);
 
-        // Append multiple files
         if (data.images) {
             Array.from(data.images).forEach((file) => {
                 formData.append("images[]", file);
@@ -52,25 +57,27 @@ const Create = ({ categories }: Props) => {
 
     return (
         <Layout>
-            <div className="flex items-center space-x-4">
+            <div className="mb-4">
                 <BackButton />
-                <h1 className="text-xl">Create Service</h1>
             </div>
-            <div className="container mx-auto p-4">
-                <form onSubmit={handleSubmit} className="w-full">
-                    <div className="space-y-4">
-                        <div className="w-full space-y-2">
-                            <label htmlFor="role" className="block text-sm">
-                                Category
-                            </label>
+            <PageHeader
+                title="Create service"
+                description="List a new service so customers can find and book you."
+            />
+
+            <Card className="max-w-3xl">
+                <CardContent className="p-6">
+                    <form onSubmit={handleSubmit} className="space-y-5">
+                        <div className="space-y-2">
+                            <Label htmlFor="category_id">Category</Label>
                             <Select
-                                onValueChange={(value) => {
-                                    setData("category_id", value);
-                                }}
+                                onValueChange={(value) =>
+                                    setData("category_id", value)
+                                }
                                 value={data.category_id}
                             >
-                                <SelectTrigger>
-                                    <SelectValue placeholder="Select" />
+                                <SelectTrigger id="category_id">
+                                    <SelectValue placeholder="Select a category" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {categories.map((category) => (
@@ -84,16 +91,14 @@ const Create = ({ categories }: Props) => {
                                 </SelectContent>
                             </Select>
                             {errors.category_id && (
-                                <div className="text-red-500 text-sm">
+                                <p className="text-sm text-destructive">
                                     {errors.category_id}
-                                </div>
+                                </p>
                             )}
                         </div>
 
-                        <div className="w-full space-y-2">
-                            <label htmlFor="name" className="block text-sm">
-                                Name
-                            </label>
+                        <div className="space-y-2">
+                            <Label htmlFor="name">Service name</Label>
                             <Input
                                 id="name"
                                 type="text"
@@ -101,135 +106,137 @@ const Create = ({ categories }: Props) => {
                                 onChange={(e) =>
                                     setData("name", e.target.value)
                                 }
-                                placeholder="Juan"
-                                className="w-full"
+                                placeholder="e.g. Leak detection and pipe repair"
                             />
                             {errors.name && (
-                                <div className="text-red-500 text-sm">
+                                <p className="text-sm text-destructive">
                                     {errors.name}
-                                </div>
+                                </p>
                             )}
                         </div>
 
-                        <div className="w-full space-y-2">
-                            <label
-                                htmlFor="description"
-                                className="block text-sm"
-                            >
-                                Description
-                            </label>
-                            <Input
+                        <div className="space-y-2">
+                            <Label htmlFor="description">Description</Label>
+                            <Textarea
                                 id="description"
-                                type="text"
                                 value={data.description}
                                 onChange={(e) =>
                                     setData("description", e.target.value)
                                 }
-                                placeholder="Description"
-                                className="w-full"
+                                placeholder="Describe what the service includes, what's covered, and any details customers should know."
+                                rows={5}
                             />
                             {errors.description && (
-                                <div className="text-red-500 text-sm">
+                                <p className="text-sm text-destructive">
                                     {errors.description}
-                                </div>
+                                </p>
                             )}
                         </div>
 
-                        <div className="w-full space-y-2">
-                            <label htmlFor="price" className="block text-sm">
-                                Price
-                            </label>
-                            <Input
-                                id="price"
-                                type="number"
-                                value={data.price}
-                                onChange={(e) =>
-                                    setData("price", e.target.value)
-                                }
-                                placeholder="Price"
-                                className="w-full"
-                            />
-                            {errors.price && (
-                                <div className="text-red-500 text-sm">
-                                    {errors.price}
-                                </div>
-                            )}
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                            <div className="space-y-2">
+                                <Label htmlFor="price">Base price (₱)</Label>
+                                <Input
+                                    id="price"
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    value={data.price}
+                                    onChange={(e) =>
+                                        setData("price", e.target.value)
+                                    }
+                                    placeholder="500"
+                                />
+                                {errors.price && (
+                                    <p className="text-sm text-destructive">
+                                        {errors.price}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="initial_fare">
+                                    Initial fare (₱)
+                                </Label>
+                                <Input
+                                    id="initial_fare"
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    value={data.initial_fare}
+                                    onChange={(e) =>
+                                        setData(
+                                            "initial_fare",
+                                            e.target.value
+                                        )
+                                    }
+                                    placeholder="150"
+                                />
+                                {errors.initial_fare && (
+                                    <p className="text-sm text-destructive">
+                                        {errors.initial_fare}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="space-y-2">
+                                <Label htmlFor="fare_per_km">
+                                    Fare per km (₱)
+                                </Label>
+                                <Input
+                                    id="fare_per_km"
+                                    type="number"
+                                    min="0"
+                                    step="0.01"
+                                    value={data.fare_per_km}
+                                    onChange={(e) =>
+                                        setData("fare_per_km", e.target.value)
+                                    }
+                                    placeholder="20"
+                                />
+                                {errors.fare_per_km && (
+                                    <p className="text-sm text-destructive">
+                                        {errors.fare_per_km}
+                                    </p>
+                                )}
+                            </div>
                         </div>
 
-                        <div className="w-full space-y-2">
-                            <label
-                                htmlFor="initial_fare"
-                                className="block text-sm"
-                            >
-                                Initial Fare
-                            </label>
-                            <Input
-                                id="initial_fare"
-                                type="number"
-                                value={data.initial_fare}
-                                onChange={(e) =>
-                                    setData("initial_fare", e.target.value)
-                                }
-                                placeholder="Price"
-                                className="w-full"
-                            />
-                            {errors.initial_fare && (
-                                <div className="text-red-500 text-sm">
-                                    {errors.initial_fare}
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="w-full space-y-2">
-                            <label
-                                htmlFor="fare_per_km"
-                                className="block text-sm"
-                            >
-                                Fare per km
-                            </label>
-                            <Input
-                                id="fare_per_km"
-                                type="number"
-                                value={data.fare_per_km}
-                                onChange={(e) =>
-                                    setData("fare_per_km", e.target.value)
-                                }
-                                placeholder="Price"
-                                className="w-full"
-                            />
-                            {errors.fare_per_km && (
-                                <div className="text-red-500 text-sm">
-                                    {errors.fare_per_km}
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="w-full space-y-2">
-                            <label htmlFor="images" className="block text-sm">
-                                Images
-                            </label>
+                        <div className="space-y-2">
+                            <Label htmlFor="images">Images</Label>
                             <Input
                                 id="images"
                                 type="file"
                                 multiple
+                                accept="image/jpeg,image/png"
                                 onChange={(e) =>
                                     setData("images", e.target.files)
                                 }
-                                className="w-full"
                             />
+                            <p className="text-xs text-muted-foreground">
+                                Upload one or more JPEG or PNG images, up to 2
+                                MB each.
+                            </p>
                             {errors.images && (
-                                <div className="text-red-500 text-sm">
+                                <p className="text-sm text-destructive">
                                     {errors.images}
-                                </div>
+                                </p>
                             )}
                         </div>
 
-                        <Button type="submit" disabled={processing}>
-                            Create Service
-                        </Button>
-                    </div>
-                </form>
-            </div>
+                        <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+                            <Button variant="outline" asChild>
+                                <Link href={route("dashboard")}>Cancel</Link>
+                            </Button>
+                            <Button type="submit" disabled={processing}>
+                                {processing
+                                    ? "Creating..."
+                                    : "Create service"}
+                            </Button>
+                        </div>
+                    </form>
+                </CardContent>
+            </Card>
         </Layout>
     );
 };

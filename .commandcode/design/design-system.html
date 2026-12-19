@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Home Services — Design System</title>
+    <link rel="stylesheet" href="../../public/build/assets/app-C_GdeYU0.css" />
+    <style>
+        body {
+            background: hsl(var(--background));
+            color: hsl(var(--foreground));
+            font-family: Figtree, ui-sans-serif, system-ui, sans-serif;
+            padding: 2rem;
+            max-width: 1080px;
+            margin: 0 auto;
+        }
+        h1 { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 1.5rem; }
+        h2 { font-size: 1.125rem; font-weight: 600; margin: 2rem 0 0.75rem; }
+        .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; }
+        .swatch { border: 1px solid hsl(var(--border)); border-radius: 0.75rem; overflow: hidden; background: hsl(var(--card)); }
+        .swatch .color { height: 56px; }
+        .swatch .label { padding: 0.5rem 0.65rem; font-size: 0.75rem; }
+        .swatch .label strong { display: block; font-size: 0.8rem; }
+        .row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+        .btn { display: inline-flex; align-items: center; gap: 0.5rem; height: 2.25rem; padding: 0 1rem; border-radius: calc(var(--radius) - 2px); font-size: 0.875rem; font-weight: 500; border: 1px solid transparent; }
+        .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+        .btn-secondary { background: hsl(var(--secondary)); color: hsl(var(--secondary-foreground)); }
+        .btn-outline { background: hsl(var(--background)); border-color: hsl(var(--input)); }
+        .btn-destructive { background: hsl(var(--destructive)); color: hsl(var(--destructive-foreground)); }
+        .btnsize-lg { height: 2.5rem; padding: 0 2rem; }
+        .card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 0.75rem; padding: 1.25rem; box-shadow: 0 1px 2px rgb(0 0 0 / 0.05); }
+        .muted { color: hsl(var(--muted-foreground)); font-size: 0.875rem; }
+        .sidebar { background: hsl(var(--sidebar-background)); color: hsl(var(--sidebar-foreground)); border-radius: 0.75rem; padding: 1rem; width: 220px; }
+        .sidebar .active { background: hsl(var(--sidebar-accent)); color: hsl(var(--sidebar-accent-foreground)); border-radius: 0.5rem; padding: 0.5rem 0.75rem; margin-top: 0.5rem; font-size: 0.875rem; }
+        input { height: 2.25rem; border-radius: calc(var(--radius) - 2px); border: 1px solid hsl(var(--input)); background: transparent; padding: 0 0.75rem; color: hsl(var(--foreground)); width: 240px; }
+        .type-scale div { margin-bottom: 0.35rem; }
+    </style>
+</head>
+<body>
+    <h1>Home Services — Design System</h1>
+    <p class="muted">Product register · Light theme · Tokens read live from the built stylesheet.</p>
+
+    <h2>Color</h2>
+    <div class="swatches">
+        <div class="swatch"><div class="color" style="background: hsl(var(--background))"></div><div class="label"><strong>background</strong>#fcfaf8</div></div>
+        <div class="swatch"><div class="color" style="background: hsl(var(--foreground))"></div><div class="label"><strong>foreground</strong>#172226</div></div>
+        <div class="swatch"><div class="color" style="background: hsl(var(--primary))"></div><div class="label"><strong>primary</strong>#1b746b</div></div>
+        <div class="swatch"><div class="color" style="background: hsl(var(--secondary))"></div><div class="label"><strong>secondary</strong>#ecf3f2</div></div>
+        <div class="swatch"><div class="color" style="background: hsl(var(--accent))"></div><div class="label"><strong>accent</strong>#e4f1ef</div></div>
+        <div class="swatch"><div class="color" style="background: hsl(var(--muted))"></div><div class="label"><strong>muted</strong>#f5f3ef</div></div>
+        <div class="swatch"><div class="color" style="background: hsl(var(--muted-foreground))"></div><div class="label"><strong>muted-foreground</strong>#607076</div></div>
+        <div class="swatch"><div class="color" style="background: hsl(var(--destructive))"></div><div class="label"><strong>destructive</strong>#c52020</div></div>
+        <div class="swatch"><div class="color" style="background: hsl(var(--border))"></div><div class="label"><strong>border</strong>#dce4e5</div></div>
+        <div class="swatch"><div class="color" style="background: hsl(var(--sidebar-background))"></div><div class="label"><strong>sidebar-background</strong>#16272d</div></div>
+        <div class="swatch"><div class="color" style="background: hsl(var(--sidebar-accent))"></div><div class="label"><strong>sidebar-accent</strong>#284348</div></div>
+        <div class="swatch"><div class="color" style="background: hsl(var(--chart-1))"></div><div class="label"><strong>chart-1</strong>#239589</div></div>
+        <div class="swatch"><div class="color" style="background: hsl(var(--chart-2))"></div><div class="label"><strong>chart-2</strong>#f59f0a</div></div>
+        <div class="swatch"><div class="color" style="background: hsl(var(--chart-3))"></div><div class="label"><strong>chart-3</strong>#e64b33</div></div>
+    </div>
+
+    <h2>Typography</h2>
+    <div class="type-scale">
+        <div style="font-size: 1.875rem; font-weight: 600; letter-spacing: -0.02em;">Find a service</div>
+        <div style="font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em;">Booking details</div>
+        <div style="font-size: 1.125rem; font-weight: 600;">Service card title</div>
+        <div style="font-size: 0.875rem;">Body copy in Figtree 400.</div>
+        <div class="muted">Supporting copy in muted-foreground.</div>
+    </div>
+
+    <h2>Buttons</h2>
+    <div class="row">
+        <button class="btn btn-primary">Book now</button>
+        <button class="btn btn-secondary">Secondary</button>
+        <button class="btn btn-outline">Outline</button>
+        <button class="btn btn-destructive">Delete</button>
+        <button class="btn btn-primary btnsize-lg">Large action</button>
+    </div>
+
+    <h2>Form</h2>
+    <div class="row">
+        <input placeholder="Search services..." />
+        <div class="card" style="padding: 0.75rem 1rem;">
+            <div style="font-size: 0.75rem; color: hsl(var(--muted-foreground));">Starts at</div>
+            <div style="font-size: 1.25rem; font-weight: 700;">₱1,200.00</div>
+        </div>
+    </div>
+
+    <h2>Sidebar</h2>
+    <div class="sidebar">
+        <strong>Home Services</strong>
+        <div class="active">Dashboard</div>
+        <div style="padding: 0.5rem 0.75rem; font-size: 0.875rem; opacity: 0.85;">Bookings</div>
+    </div>
+</body>
+</html>

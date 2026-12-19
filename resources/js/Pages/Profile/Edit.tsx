@@ -1,8 +1,10 @@
 import MapPicker from "@/components/map-picker";
+import PageHeader from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import Layout from "@/layouts/Layout";
-import { User } from "@/types";
 import { useForm, usePage } from "@inertiajs/react";
 import React from "react";
 import { toast } from "sonner";
@@ -33,150 +35,161 @@ const Edit = () => {
 
     return (
         <Layout>
-            <div className="space-y-4">
-                <h1 className="text-xl">Account</h1>
-                <hr />
-                <form onSubmit={handleSubmit} className="w-full space-y-4">
-                    <div className="grid lg:grid-cols-2 gap-4 grid-cols-1">
-                        <div className="space-y-4">
-                            <div className="w-full space-y-2">
-                                <label
-                                    htmlFor="first_name"
-                                    className="block text-sm"
-                                >
-                                    First Name
-                                </label>
-                                <Input
-                                    id="first_name"
-                                    type="text"
-                                    value={data.first_name}
-                                    onChange={(e) =>
-                                        setData("first_name", e.target.value)
-                                    }
-                                    placeholder="Juan"
-                                    className="w-full"
-                                />
-                                {errors.first_name && (
-                                    <div className="text-red-500 text-sm">
-                                        {errors.first_name}
-                                    </div>
-                                )}
+            <PageHeader
+                title="Account"
+                description="Manage your personal details and service location."
+            />
+
+            <Card className="max-w-4xl">
+                <CardContent className="p-6">
+                    <form onSubmit={handleSubmit} className="space-y-6">
+                        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                            <div className="space-y-4">
+                                <div className="space-y-2">
+                                    <Label htmlFor="first_name">
+                                        First name
+                                    </Label>
+                                    <Input
+                                        id="first_name"
+                                        type="text"
+                                        autoComplete="given-name"
+                                        value={data.first_name}
+                                        onChange={(e) =>
+                                            setData(
+                                                "first_name",
+                                                e.target.value
+                                            )
+                                        }
+                                        placeholder="Juan"
+                                    />
+                                    {errors.first_name && (
+                                        <p className="text-sm text-destructive">
+                                            {errors.first_name}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label htmlFor="middle_name">
+                                        Middle name{" "}
+                                        <span className="font-normal text-muted-foreground">
+                                            (optional)
+                                        </span>
+                                    </Label>
+                                    <Input
+                                        id="middle_name"
+                                        type="text"
+                                        autoComplete="additional-name"
+                                        value={data.middle_name}
+                                        onChange={(e) =>
+                                            setData(
+                                                "middle_name",
+                                                e.target.value
+                                            )
+                                        }
+                                        placeholder="Dela"
+                                    />
+                                    {errors.middle_name && (
+                                        <p className="text-sm text-destructive">
+                                            {errors.middle_name}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label htmlFor="last_name">
+                                        Last name
+                                    </Label>
+                                    <Input
+                                        id="last_name"
+                                        type="text"
+                                        autoComplete="family-name"
+                                        value={data.last_name}
+                                        onChange={(e) =>
+                                            setData(
+                                                "last_name",
+                                                e.target.value
+                                            )
+                                        }
+                                        placeholder="Cruz"
+                                    />
+                                    {errors.last_name && (
+                                        <p className="text-sm text-destructive">
+                                            {errors.last_name}
+                                        </p>
+                                    )}
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label htmlFor="contact_number">
+                                        Contact number
+                                    </Label>
+                                    <Input
+                                        id="contact_number"
+                                        type="tel"
+                                        autoComplete="tel"
+                                        value={data.contact_number}
+                                        onChange={(e) =>
+                                            setData(
+                                                "contact_number",
+                                                e.target.value
+                                            )
+                                        }
+                                        placeholder="09123456789"
+                                    />
+                                    {errors.contact_number && (
+                                        <p className="text-sm text-destructive">
+                                            {errors.contact_number}
+                                        </p>
+                                    )}
+                                </div>
                             </div>
 
-                            <div className="w-full space-y-2">
-                                <label
-                                    htmlFor="middle_name"
-                                    className="block text-sm"
-                                >
-                                    Middle Name (Optional)
-                                </label>
-                                <Input
-                                    id="middle_name"
-                                    type="text"
-                                    value={data.middle_name}
-                                    onChange={(e) =>
-                                        setData("middle_name", e.target.value)
-                                    }
-                                    placeholder="Dela"
-                                    className="w-full"
+                            <div className="space-y-2">
+                                <Label>Location</Label>
+                                <MapPicker
+                                    setLocation={({ address, lat, lng }) => {
+                                        setData({
+                                            ...data,
+                                            address,
+                                            lat: String(lat),
+                                            lng: String(lng),
+                                        });
+                                    }}
+                                    initialLocation={{
+                                        address: data.address,
+                                        lat: parseFloat(data.lat),
+                                        lng: parseFloat(data.lng),
+                                    }}
                                 />
-                                {errors.middle_name && (
-                                    <div className="text-red-500 text-sm">
-                                        {errors.middle_name}
-                                    </div>
+                                {errors.address && (
+                                    <p className="text-sm text-destructive">
+                                        {errors.address}
+                                    </p>
                                 )}
-                            </div>
-
-                            <div className="w-full space-y-2">
-                                <label
-                                    htmlFor="last_name"
-                                    className="block text-sm"
-                                >
-                                    Last Name
-                                </label>
-                                <Input
-                                    id="last_name"
-                                    type="text"
-                                    value={data.last_name}
-                                    onChange={(e) =>
-                                        setData("last_name", e.target.value)
-                                    }
-                                    placeholder="Cruz"
-                                    className="w-full"
-                                />
-                                {errors.last_name && (
-                                    <div className="text-red-500 text-sm">
-                                        {errors.last_name}
-                                    </div>
+                                {errors.lat && (
+                                    <p className="text-sm text-destructive">
+                                        {errors.lat}
+                                    </p>
                                 )}
-                            </div>
-                            <div className="w-full space-y-2">
-                                <label
-                                    htmlFor="contact_number"
-                                    className="block text-sm"
-                                >
-                                    Contact Number
-                                </label>
-                                <Input
-                                    id="contact_number"
-                                    type="tel"
-                                    value={data.contact_number}
-                                    onChange={(e) =>
-                                        setData(
-                                            "contact_number",
-                                            e.target.value
-                                        )
-                                    }
-                                    placeholder="09123456789"
-                                    className="w-full"
-                                />
-                                {errors.contact_number && (
-                                    <div className="text-red-500 text-sm">
-                                        {errors.contact_number}
-                                    </div>
+                                {errors.lng && (
+                                    <p className="text-sm text-destructive">
+                                        {errors.lng}
+                                    </p>
                                 )}
                             </div>
                         </div>
-                        <div className="space-y-2">
-                            <label className="block text-sm">Location</label>
-                            <MapPicker
-                                setLocation={({ address, lat, lng }) => {
-                                    setData({
-                                        ...data,
-                                        address,
-                                        lat: String(lat),
-                                        lng: String(lng),
-                                    });
-                                }}
-                                initialLocation={{
-                                    address: data.address,
-                                    lat: parseFloat(data.lat),
-                                    lng: parseFloat(data.lng),
-                                }}
-                            />
-                            {errors.address && (
-                                <div className="text-red-500 text-sm">
-                                    {errors.address}
-                                </div>
-                            )}
-                            {errors.lat && (
-                                <div className="text-red-500 text-sm">
-                                    {errors.lat}
-                                </div>
-                            )}
-                            {errors.lng && (
-                                <div className="text-red-500 text-sm">
-                                    {errors.lng}
-                                </div>
-                            )}
-                        </div>
-                    </div>
 
-                    <Button type="submit" disabled={processing}>
-                        Update Profile
-                    </Button>
-                </form>
-            </div>
+                        <div className="flex justify-end">
+                            <Button type="submit" disabled={processing}>
+                                {processing
+                                    ? "Saving..."
+                                    : "Save changes"}
+                            </Button>
+                        </div>
+                    </form>
+                </CardContent>
+            </Card>
         </Layout>
     );
 };

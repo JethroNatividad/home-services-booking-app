@@ -1,6 +1,4 @@
 import {
-    Box,
-    Boxes,
     Clipboard,
     Home,
     LayoutDashboard,
@@ -14,22 +12,16 @@ import {
     SidebarContent,
     SidebarFooter,
     SidebarGroup,
+    SidebarGroupLabel,
     SidebarGroupContent,
     SidebarHeader,
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
-    SidebarMenuSub,
-    SidebarMenuSubItem,
 } from "@/components/ui/sidebar";
 
 import { Link } from "@inertiajs/react";
 import { User } from "@/types";
-import {
-    Collapsible,
-    CollapsibleTrigger,
-    CollapsibleContent,
-} from "@/components/ui/collapsible";
 import { NavUser } from "./nav-user";
 import ApplicationLogo from "./application-logo";
 
@@ -37,9 +29,8 @@ type MenuItem = {
     title: string;
     icon: React.FC;
     name: string;
-    children?: MenuItem[];
 };
-// Menu items.
+
 const serviceProviderItems: MenuItem[] = [
     {
         title: "Dashboard",
@@ -105,81 +96,40 @@ export function AppSidebar({ user }: AppSidebarProps) {
             : user.role === "customer"
             ? customerItems
             : adminItems;
+
     return (
         <Sidebar collapsible="icon">
             <SidebarHeader>
                 <Link href="/">
-                    <SidebarMenuButton className="flex">
-                        <Home className="w-20 fill-sidebar-primary-foreground group-hover/menu-button:fill-sidebar-accent-foreground" />
-                        <h1 className="text-xl font-bold truncate">
+                    <SidebarMenuButton size="lg" className="gap-2.5">
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
+                            <ApplicationLogo className="h-4 w-4 fill-current" />
+                        </div>
+                        <span className="truncate text-base font-semibold">
                             Home Services
-                        </h1>
+                        </span>
                     </SidebarMenuButton>
                 </Link>
             </SidebarHeader>
             <SidebarContent>
                 <SidebarGroup>
+                    <SidebarGroupLabel>Menu</SidebarGroupLabel>
                     <SidebarGroupContent>
                         <SidebarMenu>
                             {items.map((item) => (
                                 <SidebarMenuItem key={item.title}>
-                                    {item.children ? (
-                                        <Collapsible
-                                            defaultOpen
-                                            className="group/collapsible"
-                                        >
-                                            <CollapsibleTrigger asChild>
-                                                <SidebarMenuButton>
-                                                    <item.icon />
-                                                    <span>{item.title}</span>
-                                                </SidebarMenuButton>
-                                            </CollapsibleTrigger>
-                                            <CollapsibleContent>
-                                                <SidebarMenuSub>
-                                                    {item.children.map(
-                                                        (subItem) => (
-                                                            <SidebarMenuSubItem
-                                                                key={
-                                                                    subItem.title
-                                                                }
-                                                            >
-                                                                <SidebarMenuButton
-                                                                    asChild
-                                                                    isActive={route().current(
-                                                                        subItem.name
-                                                                    )}
-                                                                >
-                                                                    <Link
-                                                                        href={route(
-                                                                            subItem.name
-                                                                        )}
-                                                                    >
-                                                                        <span>
-                                                                            {
-                                                                                subItem.title
-                                                                            }
-                                                                        </span>
-                                                                    </Link>
-                                                                </SidebarMenuButton>
-                                                            </SidebarMenuSubItem>
-                                                        )
-                                                    )}
-                                                </SidebarMenuSub>
-                                            </CollapsibleContent>
-                                        </Collapsible>
-                                    ) : (
-                                        <SidebarMenuButton
-                                            asChild
-                                            isActive={route().current(
-                                                item.name
-                                            )}
-                                        >
-                                            <Link href={route(item.name)}>
-                                                <item.icon />
-                                                <span>{item.title}</span>
-                                            </Link>
-                                        </SidebarMenuButton>
-                                    )}
+                                    <SidebarMenuButton
+                                        asChild
+                                        tooltip={item.title}
+                                        isActive={route().current(
+                                            item.name
+                                        )}
+                                    >
+                                        <Link href={route(item.name)}>
+                                            <item.icon />
+                                            <span>{item.title}</span>
+                                        </Link>
+                                    </SidebarMenuButton>
                                 </SidebarMenuItem>
                             ))}
                         </SidebarMenu>

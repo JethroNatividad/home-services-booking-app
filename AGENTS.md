@@ -5,8 +5,8 @@ Home-services marketplace: Laravel 11 + Inertia 1 + React 18/TypeScript + Ziggy 
 ## Environment
 
 - Runtime is Docker Compose (`docker compose up`): app on `http://localhost:8000`, plus Vite, queue worker, and Postgres. There is no local `vendor/` or `node_modules/` by default.
-- Package manager is Bun (`bun.lockb`), though npm scripts also work. PHP formatting is Pint (`./vendor/bin/pint`).
-- Tests are Pest (`./vendor/bin/pest`, feature directory uses `RefreshDatabase`). They run against the Postgres connection from `.env`; the SQLite override in `phpunit.xml` is commented out.
+- Package manager is Bun (`bun.lockb`), though npm scripts also work. PHP formatting is Pint (`./vendor/bin/pint`). Frontend tests run with `bun test` (under `resources/js/lib/*.test.ts`); typecheck with `bunx tsc --noEmit`.
+- Tests are Pest (`./vendor/bin/pest`, feature directory uses `RefreshDatabase`). They run against the Postgres connection from `.env`; the SQLite override in `phpunit.xml` is commented out. Shared test helpers `makeCategory()`, `makeService()` and `makeBooking()` live in `tests/Pest.php`.
 
 ## Read before UI work
 
@@ -23,14 +23,12 @@ Home-services marketplace: Laravel 11 + Inertia 1 + React 18/TypeScript + Ziggy 
 
 ## Conventions
 
-- **Backend**: business logic and validation live inline in controllers and some route closures (`$request->validate(...)`); no Actions/Services/Repositories layer. Pages render with `inertia('Page/Name', [...])` or `Inertia::render`; page names map 1:1 to `resources/js/Pages/<Name>.tsx`. Image uploads use the `public` disk and are stored with a manual `/storage/` prefix.
-- **Frontend**: call Ziggy's global `route('name', params)` without importing (typed in `resources/js/types/global.d.ts`). Shared props come only from `HandleInertiaRequests` (`auth.user`), read via `usePage()`. Each page wraps itself in `<Layout>` or `<AuthLayout>`. Forms use Inertia `useForm`; uploads send `FormData` with `forceFormData: true`. Lists use `components/card-grid.tsx` card grids. Style with shadcn/ui primitives from `components/ui/*` and `cn()` from `@/lib/utils`; status colors come from `booking-status-badge.tsx` and `user-status-badge.tsx`.
-- **Database**: Postgres enum columns for `role`, `status`, and booking status; seeders use idempotent `firstOrCreate`/`updateOrCreate`. Only `UserFactory` exists and it is stale against the `users` schema (emits `name`, omits `first_name`/`last_name`/`role`) — fix it before relying on it.
+- **Backend**: business logic and validation live inline in controllers for most resources (`$request->validate(...)`); service create/update use `StoreServiceRequest`/`UpdateServiceRequest`. There is no Actions/Services/Repositories layer. Pages render with `inertia('Page/Name', [...])` or `Inertia::render`; page names map 1:1 to `resources/js/Pages/<Name>.tsx`. Image uploads use the `public` disk and are stored with a manual `/storage/` prefix via `ServiceController::storeImages()`.
+- **Frontend**: call Ziggy's global `route('name', params)` without importing (typed in `resources/js/types/global.d.ts`). Shared props come only from `HandleInertiaRequests` (`auth.user`), read via `usePage()`. Each page wraps itself in `<Layout>` or `<AuthLayout>`. Forms use Inertia `useForm`; uploads send `FormData` with `forceFormData: true`. Lists use `components/card-grid.tsx` card grids; service pages share `components/service-browser.tsx` and `lib/service-filter.ts`. Style with shadcn/ui primitives from `components/ui/*` and `cn()` from `@/lib/utils`; status colors come from `booking-status-badge.tsx` and `user-status-badge.tsx`.
+- **Database**: Postgres enum columns for `role`, `status`, and booking status; seeders use idempotent `firstOrCreate`/`updateOrCreate`. Only `UserFactory` exists; it matches the `users` schema and has `serviceProvider()`, `admin()`, `incomplete()`, `banned()` states.
 - **Route quirks**: service update is `POST /services/{service}`; profile edit lives at `/profile/edit`; `services.index` returns raw JSON rather than Inertia.
 
 ## Gotchas
 
-- `routes/web.php` imports `GuzzleHttp\Psr7\Request` by mistake — keep the correct `Illuminate\Http\Request`.
 - `@/` imports are declared in `tsconfig.json` only; `vite.config.js` has no matching `resolve.alias`.
-- Breeze-scaffolded `tests/Feature/ProfileTest.php` targets `/profile` and `name`, which no longer match the routes and schema.
 - `BookingSeeder` is standalone and not called from `DatabaseSeeder`.

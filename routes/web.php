@@ -25,7 +25,9 @@ Route::middleware(['auth', CheckUserCompleted::class])->group(function () {
 
     Route::post('/bookings', [BookingController::class, 'store'])->name('bookings.store');
 
-    Route::get('/customer-bookings', [BookingController::class, 'customerIndex'])->name('customer.bookings.index');
+    Route::get('/customer-bookings', [BookingController::class, 'customerIndex'])
+        ->middleware('role:customer')
+        ->name('customer.bookings.index');
     Route::post('/bookings/{booking}/cancel', [BookingController::class, 'cancel'])->name('bookings.cancel');
     Route::post('/bookings/{booking}/approve', [BookingController::class, 'approve'])->name('bookings.approve');
     Route::post('/bookings/{booking}/reject', [BookingController::class, 'reject'])->name('bookings.reject');
@@ -37,8 +39,12 @@ Route::middleware(['auth', CheckUserCompleted::class])->group(function () {
     Route::get('/reviews/{serviceRating}/edit', [ReviewController::class, 'edit'])->name('reviews.edit');
     Route::put('/reviews/{serviceRating}', [ReviewController::class, 'update'])->name('reviews.update');
 
-    Route::get('/service-provider-bookings', [BookingController::class, 'serviceProviderIndex'])->name('service_provider.bookings.index');
-    Route::get('/admin-bookings', [BookingController::class, 'adminIndex'])->name('admin.bookings.index');
+    Route::get('/service-provider-bookings', [BookingController::class, 'serviceProviderIndex'])
+        ->middleware('role:service_provider')
+        ->name('service_provider.bookings.index');
+    Route::get('/admin-bookings', [BookingController::class, 'adminIndex'])
+        ->middleware('role:admin')
+        ->name('admin.bookings.index');
 
     Route::middleware('role:admin')->group(function () {
         Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');

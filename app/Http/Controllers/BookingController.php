@@ -5,17 +5,17 @@ namespace App\Http\Controllers;
 use App\Models\Booking;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Gate;
 use Inertia\Response;
 
 class BookingController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
     public function customerIndex(Request $request): Response
     {
-        $bookings = Booking::where('user_id', $request->user()->id)->with(['user', 'service.user', 'service.category', 'service.ratings', 'rating'])->orderBy('updated_at', 'desc')->get();
+        $bookings = Booking::where('user_id', $request->user()->id)
+            ->with(['user', 'service.user', 'service.category', 'service.ratings', 'rating'])
+            ->orderBy('updated_at', 'desc')
+            ->get();
 
         return inertia('Customer/Bookings', [
             'bookings' => $bookings,
@@ -24,11 +24,11 @@ class BookingController extends Controller
 
     public function serviceProviderIndex(Request $request): Response
     {
-        // Get all bookings for the service provider user, booking->service->user is the service provider, booking->user is the customer
         $bookings = Booking::whereHas('service', function ($query) use ($request) {
             $query->where('user_id', $request->user()->id);
-        })->with(['user', 'service.user', 'service.category', 'service.ratings', 'rating'])->orderBy('updated_at', 'desc')->get();
-
+        })->with(['user', 'service.user', 'service.category', 'service.ratings', 'rating'])
+            ->orderBy('updated_at', 'desc')
+            ->get();
 
         return inertia('ServiceProvider/Bookings', [
             'bookings' => $bookings,
@@ -37,7 +37,9 @@ class BookingController extends Controller
 
     public function adminIndex(): Response
     {
-        $bookings = Booking::with(['user', 'service.user', 'service.category', 'service.ratings', 'rating'])->orderBy('updated_at', 'desc')->get();
+        $bookings = Booking::with(['user', 'service.user', 'service.category', 'service.ratings', 'rating'])
+            ->orderBy('updated_at', 'desc')
+            ->get();
 
         return inertia('Admin/Bookings', [
             'bookings' => $bookings,
@@ -46,51 +48,52 @@ class BookingController extends Controller
 
     public function cancel(Booking $booking)
     {
+        Gate::authorize('cancel', $booking);
+
         $booking->update(['status' => 'canceled']);
     }
 
     public function approve(Booking $booking)
     {
+        Gate::authorize('approve', $booking);
+
         $booking->update(['status' => 'active']);
     }
 
     public function reject(Booking $booking)
     {
+        Gate::authorize('reject', $booking);
+
         $booking->update(['status' => 'rejected']);
     }
 
     public function complete(Booking $booking)
     {
+        Gate::authorize('complete', $booking);
+
         $booking->update(['status' => 'completed']);
     }
 
     public function reschedule(Booking $booking, Request $request)
     {
-        $request->validate([
+        Gate::authorize('reschedule', $booking);
+
+        $validated = $request->validate([
             'date' => 'required|date',
             'time' => 'required|date_format:H:i',
         ]);
 
-        // Parse the date and time using Carbon
-        $datetime = Carbon::parse($request->date)->setTimeFromTimeString($request->time);
+        $datetime = Carbon::parse($validated['date'])->setTimeFromTimeString($validated['time']);
 
-        $booking->update(['datetime' => $datetime, 'status' => $request->user()->role === 'service_provider' ? 'rescheduled' : 'pending']);
+        $booking->update([
+            'datetime' => $datetime,
+            'status' => $request->user()->role === 'service_provider' ? 'rescheduled' : 'pending',
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        $request->validate([
+        $validated = $request->validate([
             'service_id' => 'required|exists:services,id',
             'date' => 'required|date',
             'time' => 'required|date_format:H:i',
@@ -98,48 +101,16 @@ class BookingController extends Controller
             'fare' => 'required|numeric',
         ]);
 
-        // Parse the date and time using Carbon
-        $datetime = Carbon::parse($request->date)->setTimeFromTimeString($request->time);
-        $datetime->addDay();
+        $datetime = Carbon::parse($validated['date'])
+            ->setTimeFromTimeString($validated['time'])
+            ->addDay();
 
         Booking::create([
-            'service_id' => $request->service_id,
+            'service_id' => $validated['service_id'],
             'user_id' => $request->user()->id,
             'datetime' => $datetime,
-            'distance' => $request->distance,
-            'fare' => $request->fare,
+            'distance' => $validated['distance'],
+            'fare' => $validated['fare'],
         ]);
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(Booking $booking)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Booking $booking)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, Booking $booking)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Booking $booking)
-    {
-        //
     }
 }

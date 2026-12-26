@@ -39,7 +39,8 @@ test('admin sees all reports', function () {
 
     $response->assertOk()->assertInertia(fn (Assert $page) => $page
         ->component('Admin/Reports')
-        ->has('bookings', 2));
+        ->has('bookings', 2)
+        ->has('bookings.0.service.category'));
 });
 
 test('non-admin cannot view admin reports', function () {

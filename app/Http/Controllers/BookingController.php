@@ -13,8 +13,8 @@ class BookingController extends Controller
     public function customerIndex(Request $request): Response
     {
         $bookings = Booking::where('user_id', $request->user()->id)
-            ->with(['user', 'service.user', 'service.category', 'service.ratings', 'rating'])
-            ->orderBy('updated_at', 'desc')
+            ->withDetails()
+            ->orderedByRecent()
             ->get();
 
         return inertia('Customer/Bookings', [
@@ -24,10 +24,9 @@ class BookingController extends Controller
 
     public function serviceProviderIndex(Request $request): Response
     {
-        $bookings = Booking::whereHas('service', function ($query) use ($request) {
-            $query->where('user_id', $request->user()->id);
-        })->with(['user', 'service.user', 'service.category', 'service.ratings', 'rating'])
-            ->orderBy('updated_at', 'desc')
+        $bookings = Booking::forProvider($request->user()->id)
+            ->withDetails()
+            ->orderedByRecent()
             ->get();
 
         return inertia('ServiceProvider/Bookings', [
@@ -37,8 +36,8 @@ class BookingController extends Controller
 
     public function adminIndex(): Response
     {
-        $bookings = Booking::with(['user', 'service.user', 'service.category', 'service.ratings', 'rating'])
-            ->orderBy('updated_at', 'desc')
+        $bookings = Booking::withDetails()
+            ->orderedByRecent()
             ->get();
 
         return inertia('Admin/Bookings', [

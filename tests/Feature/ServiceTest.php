@@ -173,3 +173,22 @@ test('service index returns all services to admin and own services to providers'
         ->assertOk()
         ->assertJsonCount(2);
 });
+
+test('service creation validates required attributes', function () {
+    $provider = User::factory()->serviceProvider()->create();
+
+    $this->actingAs($provider)
+        ->from('/services/create')
+        ->post('/services', [])
+        ->assertSessionHasErrors([
+            'name',
+            'description',
+            'price',
+            'images',
+            'category_id',
+            'fare_per_km',
+            'initial_fare',
+        ]);
+
+    expect(Service::count())->toBe(0);
+});

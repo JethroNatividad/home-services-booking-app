@@ -24,6 +24,11 @@ import {
 import StaticMap from "@/components/static-map";
 import { Service } from "@/types";
 import { formatMoney } from "@/lib/utils";
+import { computeFare } from "@/lib/fare";
+import {
+    combineDateAndTime,
+    isPastDate,
+} from "@/lib/booking-schedule";
 
 interface BookingModalProps {
     isOpen: boolean;
@@ -47,27 +52,24 @@ export function BookingModal({ isOpen, onClose, service }: BookingModalProps) {
         setData({
             ...data,
             distance: Number(distance),
-            fare:
-                Number(service.initial_fare) +
-                Number(service.fare_per_km) * Number(distance),
+            fare: computeFare(service, distance),
         });
     }, [distance]);
 
-    const totalFare =
-        Number(service.initial_fare) +
-        Number(service.fare_per_km) * Number(distance);
+    const totalFare = computeFare(service, distance);
 
-    const isPastDate = (date: Date) => {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        return date < today;
+    const routeFrom = {
+        lat: Number(service.user.lat),
+        lng: Number(service.user.lng),
+    };
+    const routeTo = {
+        lat: Number(user.lat),
+        lng: Number(user.lng),
     };
 
     const handleSubmit: FormEventHandler = (e) => {
         e.preventDefault();
-        const bookingDate = new Date(data.date);
-        const [hours, minutes] = data.time.split(":");
-        bookingDate.setHours(parseInt(hours), parseInt(minutes));
+        const bookingDate = combineDateAndTime(data.date, data.time);
         post(route("bookings.store"), {
             onSuccess: () => {
                 toast.success("Booking created", {
@@ -86,14 +88,8 @@ export function BookingModal({ isOpen, onClose, service }: BookingModalProps) {
         <Dialog open={isOpen} onOpenChange={onClose}>
             <div className="hidden">
                 <StaticMap
-                    from={{
-                        lat: Number(service.user.lat),
-                        lng: Number(service.user.lng),
-                    }}
-                    to={{
-                        lat: Number(user.lat),
-                        lng: Number(user.lng),
-                    }}
+                    from={routeFrom}
+                    to={routeTo}
                     setDistance={setDistance}
                 />
             </div>
@@ -199,18 +195,8 @@ export function BookingModal({ isOpen, onClose, service }: BookingModalProps) {
                                 <AccordionContent>
                                     <div className="h-56 overflow-hidden rounded-lg border">
                                         <StaticMap
-                                            from={{
-                                                lat: Number(
-                                                    service.user.lat
-                                                ),
-                                                lng: Number(
-                                                    service.user.lng
-                                                ),
-                                            }}
-                                            to={{
-                                                lat: Number(user.lat),
-                                                lng: Number(user.lng),
-                                            }}
+                                            from={routeFrom}
+                                            to={routeTo}
                                         />
                                     </div>
                                 </AccordionContent>

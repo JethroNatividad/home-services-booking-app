@@ -15,6 +15,10 @@ import { useForm } from "@inertiajs/react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { Booking } from "@/types";
+import {
+    combineDateAndTime,
+    isPastDate,
+} from "@/lib/booking-schedule";
 
 interface RescheduleModalProps {
     isOpen: boolean;
@@ -33,17 +37,9 @@ export function RescheduleModal({
         service_id: booking.service.id,
     });
 
-    const isPastDate = (date: Date) => {
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        return date < today;
-    };
-
     const handleSubmit: FormEventHandler = (e) => {
         e.preventDefault();
-        const bookingDate = new Date(data.date);
-        const [hours, minutes] = data.time.split(":");
-        bookingDate.setHours(parseInt(hours), parseInt(minutes));
+        const bookingDate = combineDateAndTime(data.date, data.time);
 
         post(route("bookings.reschedule", booking.id), {
             onSuccess: () => {

@@ -45,3 +45,37 @@ function something()
 {
     // ..
 }
+
+function makeCategory(array $attributes = []): \App\Models\Category
+{
+    return \App\Models\Category::create(array_merge([
+        'name' => 'Plumbing',
+        'description' => 'Plumbing services',
+    ], $attributes));
+}
+
+function makeService(\App\Models\User $provider, \App\Models\Category $category, array $attributes = []): \App\Models\Service
+{
+    return \App\Models\Service::create(array_merge([
+        'user_id' => $provider->id,
+        'name' => 'Leak repair',
+        'description' => 'Fix leaking pipes',
+        'price' => 500,
+        'images' => [],
+        'category_id' => $category->id,
+        'fare_per_km' => 20,
+        'initial_fare' => 150,
+    ], $attributes));
+}
+
+function makeBooking(\App\Models\User $customer, \App\Models\Service $service, array $attributes = []): \App\Models\Booking
+{
+    return \App\Models\Booking::create(array_merge([
+        'user_id' => $customer->id,
+        'service_id' => $service->id,
+        'datetime' => now()->addDay(),
+        'status' => 'pending',
+        'distance' => 5,
+        'fare' => 250,
+    ], $attributes));
+}

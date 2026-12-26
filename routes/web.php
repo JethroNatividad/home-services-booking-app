@@ -40,16 +40,21 @@ Route::middleware(['auth', CheckUserCompleted::class])->group(function () {
     Route::get('/service-provider-bookings', [BookingController::class, 'serviceProviderIndex'])->name('service_provider.bookings.index');
     Route::get('/admin-bookings', [BookingController::class, 'adminIndex'])->name('admin.bookings.index');
 
-    Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
-    Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
-    Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+    Route::middleware('role:admin')->group(function () {
+        Route::post('/categories', [CategoryController::class, 'store'])->name('categories.store');
+        Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('categories.update');
+        Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
 
-    Route::get('/manage-users', [AdminUserController::class, 'index'])->name('manage-users');
-    Route::post('/manage-users/{user}/ban', [AdminUserController::class, 'ban'])->name('ban');
-    Route::post('/manage-users/{user}/unban', [AdminUserController::class, 'unban'])->name('unban');
+        Route::get('/manage-users', [AdminUserController::class, 'index'])->name('manage-users');
+        Route::post('/manage-users/{user}/ban', [AdminUserController::class, 'ban'])->name('ban');
+        Route::post('/manage-users/{user}/unban', [AdminUserController::class, 'unban'])->name('unban');
 
-    Route::get('/reports', [ReportController::class, 'provider'])->name('reports.index');
-    Route::get('/admin-reports', [ReportController::class, 'admin'])->name('admin.reports.index');
+        Route::get('/admin-reports', [ReportController::class, 'admin'])->name('admin.reports.index');
+    });
+
+    Route::get('/reports', [ReportController::class, 'provider'])
+        ->middleware('role:service_provider')
+        ->name('reports.index');
 
     Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');

@@ -6,20 +6,14 @@ use App\Models\Category;
 use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Redirect;
-use Inertia\Inertia;
 use Inertia\Response;
 
 class ServiceController extends Controller
 {
-
-
-    /**
-     * Display a listing of the resource.
-     */
     public function index()
     {
-        // Admin can see all services, service_provider can see only their own
         if (Auth::user()->role === 'admin') {
             $services = Service::all();
         } else {
@@ -29,30 +23,18 @@ class ServiceController extends Controller
         return response()->json($services);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create(): Response
     {
-        // Only service_provider or admin can create services
-        if (Auth::user()->role !== 'service_provider' && Auth::user()->role !== 'admin') {
-            abort(403, 'Unauthorized action.');
-        }
+        Gate::authorize('create', Service::class);
 
-        return Inertia::render('Service/Create', [
+        return inertia('Service/Create', [
             'categories' => Category::all(),
         ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        // Only service_provider can store services
-        if (Auth::user()->role !== 'service_provider' && Auth::user()->role !== 'admin') {
-            abort(403, 'Unauthorized action.');
-        }
+        Gate::authorize('create', Service::class);
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -66,58 +48,33 @@ class ServiceController extends Controller
         ]);
 
         $validated['user_id'] = Auth::id();
+        $validated['images'] = $this->storeImages($request->file('images', []));
 
-        $imagePaths = [];
-        if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $image) {
-                $path = $image->store('services', 'public');
-                $imagePaths[] = '/storage/' . $path;
-            }
-        }
+        Service::create($validated);
 
-        $validated['images'] = $imagePaths;
-
-        $service = Service::create($validated);
-
-        // redirect to the service show page
         return Redirect::route('dashboard');
     }
 
-    /**
-     * Display the specified resource.
-     */
     public function show(Service $service): Response
     {
-        return Inertia::render('Service/Show', [
+        return inertia('Service/Show', [
             'service' => $service->load(['user', 'category', 'ratings.user']),
         ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(Service $service)
     {
-        // Only service_provider can edit their own services
-        if (Auth::user()->role !== 'admin' && $service->user_id !== Auth::id() && Auth::user()->role !== 'admin') {
-            abort(403, 'Unauthorized action.');
-        }
+        Gate::authorize('manage', $service);
 
-        return Inertia::render('Service/Edit', [
+        return inertia('Service/Edit', [
             'service' => $service->load('category'),
             'categories' => Category::all(),
         ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
     public function update(Request $request, Service $service)
     {
-        // Only service_provider can update their own services
-        if (Auth::user()->role !== 'admin' && $service->user_id !== Auth::id() && Auth::user()->role !== 'admin') {
-            abort(403, 'Unauthorized action.');
-        }
+        Gate::authorize('manage', $service);
 
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -130,34 +87,32 @@ class ServiceController extends Controller
             'initial_fare' => 'required|numeric',
         ]);
 
-        $imagePaths = $service->images;
-        if ($request->hasFile('images')) {
-            $imagePaths = [];
-            foreach ($request->file('images') as $image) {
-                $path = $image->store('services', 'public');
-                $imagePaths[] = '/storage/' . $path;
-            }
-        }
-
-        $validated['images'] = $imagePaths;
+        $validated['images'] = $request->hasFile('images')
+            ? $this->storeImages($request->file('images'))
+            : ($service->images ?? []);
 
         $service->update($validated);
 
         return Redirect::route('dashboard');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
     public function destroy(Service $service)
     {
-        // Only service_provider can delete their own services
-        if (Auth::user()->role !== 'admin' && $service->user_id !== Auth::id() && Auth::user()->role !== 'admin') {
-            abort(403, 'Unauthorized action.');
-        }
+        Gate::authorize('manage', $service);
 
         $service->delete();
 
         return Redirect::route('dashboard');
+    }
+
+    /**
+     * @param  array<int, \Illuminate\Http\UploadedFile>  $images
+     * @return array<int, string>
+     */
+    private function storeImages(array $images): array
+    {
+        return collect($images)
+            ->map(fn ($image) => '/storage/'.$image->store('services', 'public'))
+            ->all();
     }
 }

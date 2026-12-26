@@ -19,7 +19,7 @@ Home-services marketplace: Laravel 11 + Inertia 1 + React 18/TypeScript + Ziggy 
 - **Booking status machine**: statuses are `pending`, `active`, `rejected`, `completed`, `canceled`, `rescheduled`. Explicit route actions move them: provider `approve` → `active`, `reject` → `rejected`, `complete` → `completed`, customer/provider `cancel` → `canceled`, `reschedule` sets a new datetime (`rescheduled` for provider, `pending` for customer). Controller actions are bare status updates; which buttons appear per status/viewer lives in `resources/js/components/booking-actions.tsx`.
 - **Fare quote**: `initial_fare + fare_per_km * distance`. The booking modal computes it from OSRM driving distance (`book-modal.tsx`); `bookings.store` validates and stores the submitted `distance` and `fare` as-is and adds a day to the parsed datetime.
 - **Setup gate**: users with `completed = false` are redirected to `complete-setup` by `CheckUserCompleted`. Users with `status = banned` cannot log in (`LoginRequest::authenticate`).
-- **Role gate**: authorization is inline, with no Policies — `if (Auth::user()->role !== ...) abort(403, 'Unauthorized action.');`, plus `user_id` ownership checks for provider-owned services.
+- **Role gate**: role-only route groups use the `role` middleware alias (`EnsureRole`); model ownership is checked with policies (`ServicePolicy`).
 
 ## Conventions
 

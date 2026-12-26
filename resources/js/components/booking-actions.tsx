@@ -19,31 +19,29 @@ import {
     DropdownMenuSeparator,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { resolveBookingActions } from "@/lib/booking-actions";
+import type {
+    BookingActionKind,
+    BookingViewer,
+} from "@/lib/booking-actions";
 import { Booking } from "@/types";
 import { Link } from "@inertiajs/react";
 import {
     CalendarClock,
     Check,
     CheckCheck,
-    LucideIcon,
-    MoreHorizontal,
     Pencil,
     Star,
     X,
+    MoreHorizontal,
 } from "lucide-react";
-import { useState } from "react";
+import { Fragment, ReactNode, useState } from "react";
 
-export type BookingViewer = "admin" | "customer" | "provider";
+export type { BookingViewer } from "@/lib/booking-actions";
 
 type Props = {
     booking: Booking;
     viewer: BookingViewer;
-};
-
-type PrimaryAction = {
-    kind: "approve" | "complete" | "rate" | "edit-rating";
-    label: string;
-    icon: LucideIcon;
 };
 
 export function BookingActions({ booking, viewer }: Props) {
@@ -52,87 +50,18 @@ export function BookingActions({ booking, viewer }: Props) {
         "cancel"
     );
 
-    const isProvider = viewer === "provider";
-    const isAdmin = viewer === "admin";
-    const isPending = booking.status === "pending";
-    const isRescheduled = booking.status === "rescheduled";
-    const isActive = booking.status === "active";
-    const isCompleted = booking.status === "completed";
+    const { primary, menu } = resolveBookingActions(booking, viewer);
 
-    let primary: PrimaryAction | null = null;
-
-    if (!isAdmin) {
-        if (isProvider && isPending) {
-            primary = { kind: "approve", label: "Approve", icon: Check };
-        } else if (isProvider && isActive) {
-            primary = {
-                kind: "complete",
-                label: "Complete",
-                icon: CheckCheck,
-            };
-        } else if (!isProvider && isRescheduled) {
-            primary = { kind: "approve", label: "Approve", icon: Check };
-        } else if (!isProvider && isCompleted && !booking.rating) {
-            primary = { kind: "rate", label: "Rate service", icon: Star };
-        } else if (!isProvider && isCompleted && booking.rating) {
-            primary = {
-                kind: "edit-rating",
-                label: "Edit rating",
-                icon: Pencil,
-            };
-        }
-    }
-
-    const primaryKind = primary?.kind;
-
-    const providerMenuApprove =
-        isProvider && isPending && primaryKind !== "approve";
-    const providerMenuReschedule =
-        isProvider && (isPending || isRescheduled);
-    const providerMenuReject = isProvider && isPending;
-    const providerMenuComplete =
-        isProvider && isActive && primaryKind !== "complete";
-    const providerMenuCancel = isProvider && isActive;
-
-    const otherMenuApprove =
-        !isProvider && isRescheduled && primaryKind !== "approve";
-    const otherMenuReschedule =
-        !isProvider && (isPending || isRescheduled);
-    const otherMenuCancel = !isProvider && (isPending || isActive);
-    const otherMenuRate =
-        !isProvider &&
-        isCompleted &&
-        !booking.rating &&
-        primaryKind !== "rate";
-    const otherMenuEditRating =
-        !isProvider &&
-        isCompleted &&
-        Boolean(booking.rating) &&
-        primaryKind !== "edit-rating";
-
-    const hasMenuActions =
-        providerMenuApprove ||
-        providerMenuReschedule ||
-        providerMenuReject ||
-        providerMenuComplete ||
-        providerMenuCancel ||
-        otherMenuApprove ||
-        otherMenuReschedule ||
-        otherMenuCancel ||
-        otherMenuRate ||
-        otherMenuEditRating;
-
-    if (!primary && !hasMenuActions) {
+    if (!primary && menu.length === 0) {
         return null;
     }
 
     const renderPrimary = () => {
         if (!primary) return null;
 
-        const Icon = primary.icon;
         const className = "h-9 flex-1 sm:flex-none";
 
-        switch (primary.kind) {
+        switch (primary) {
             case "approve":
                 return (
                     <Button asChild size="sm" className={className}>
@@ -140,8 +69,8 @@ export function BookingActions({ booking, viewer }: Props) {
                             method="post"
                             href={route("bookings.approve", booking.id)}
                         >
-                            <Icon className="h-4 w-4" />
-                            {primary.label}
+                            <Check className="h-4 w-4" />
+                            Approve
                         </Link>
                     </Button>
                 );
@@ -152,8 +81,8 @@ export function BookingActions({ booking, viewer }: Props) {
                             method="post"
                             href={route("bookings.complete", booking.id)}
                         >
-                            <Icon className="h-4 w-4" />
-                            {primary.label}
+                            <CheckCheck className="h-4 w-4" />
+                            Complete
                         </Link>
                     </Button>
                 );
@@ -161,8 +90,8 @@ export function BookingActions({ booking, viewer }: Props) {
                 return (
                     <Button asChild size="sm" className={className}>
                         <Link href={route("reviews.create", booking.id)}>
-                            <Icon className="h-4 w-4" />
-                            {primary.label}
+                            <Star className="h-4 w-4" />
+                            Rate service
                         </Link>
                     </Button>
                 );
@@ -175,16 +104,101 @@ export function BookingActions({ booking, viewer }: Props) {
                         variant="outline"
                         className={className}
                     >
-                        <Link
-                            href={route(
-                                "reviews.edit",
-                                booking.rating.id
-                            )}
-                        >
-                            <Icon className="h-4 w-4" />
-                            {primary.label}
+                        <Link href={route("reviews.edit", booking.rating.id)}>
+                            <Pencil className="h-4 w-4" />
+                            Edit rating
                         </Link>
                     </Button>
+                );
+        }
+    };
+
+    const renderMenuItem = (kind: BookingActionKind): ReactNode => {
+        switch (kind) {
+            case "approve":
+                return (
+                    <DropdownMenuItem asChild>
+                        <Link
+                            method="post"
+                            href={route("bookings.approve", booking.id)}
+                            className="flex items-center gap-2"
+                        >
+                            <Check className="h-4 w-4" />
+                            Approve
+                        </Link>
+                    </DropdownMenuItem>
+                );
+            case "complete":
+                return (
+                    <DropdownMenuItem asChild>
+                        <Link
+                            method="post"
+                            href={route("bookings.complete", booking.id)}
+                            className="flex items-center gap-2"
+                        >
+                            <CheckCheck className="h-4 w-4" />
+                            Complete
+                        </Link>
+                    </DropdownMenuItem>
+                );
+            case "reschedule":
+                return (
+                    <DropdownMenuItem
+                        onClick={() => setRescheduleOpen(true)}
+                        className="flex items-center gap-2"
+                    >
+                        <CalendarClock className="h-4 w-4" />
+                        Reschedule
+                    </DropdownMenuItem>
+                );
+            case "reject":
+                return (
+                    <AlertDialogTrigger asChild>
+                        <DropdownMenuItem
+                            onSelect={() => setConfirmAction("reject")}
+                            className="flex items-center gap-2 text-destructive focus:text-destructive"
+                        >
+                            <X className="h-4 w-4" />
+                            Reject
+                        </DropdownMenuItem>
+                    </AlertDialogTrigger>
+                );
+            case "cancel":
+                return (
+                    <AlertDialogTrigger asChild>
+                        <DropdownMenuItem
+                            onSelect={() => setConfirmAction("cancel")}
+                            className="flex items-center gap-2 text-destructive focus:text-destructive"
+                        >
+                            <X className="h-4 w-4" />
+                            Cancel
+                        </DropdownMenuItem>
+                    </AlertDialogTrigger>
+                );
+            case "rate":
+                return (
+                    <DropdownMenuItem asChild>
+                        <Link
+                            href={route("reviews.create", booking.id)}
+                            className="flex items-center gap-2"
+                        >
+                            <Star className="h-4 w-4" />
+                            Rate service
+                        </Link>
+                    </DropdownMenuItem>
+                );
+            case "edit-rating":
+                if (!booking.rating) return null;
+                return (
+                    <DropdownMenuItem asChild>
+                        <Link
+                            href={route("reviews.edit", booking.rating.id)}
+                            className="flex items-center gap-2"
+                        >
+                            <Pencil className="h-4 w-4" />
+                            Edit rating
+                        </Link>
+                    </DropdownMenuItem>
                 );
         }
     };
@@ -193,7 +207,7 @@ export function BookingActions({ booking, viewer }: Props) {
         <div className="flex w-full items-center justify-end gap-2 border-t bg-card px-5 py-3">
             {renderPrimary()}
 
-            {hasMenuActions && (
+            {menu.length > 0 && (
                 <AlertDialog>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
@@ -209,146 +223,11 @@ export function BookingActions({ booking, viewer }: Props) {
                         <DropdownMenuContent align="end">
                             <DropdownMenuLabel>Actions</DropdownMenuLabel>
                             <DropdownMenuSeparator />
-
-                            {providerMenuApprove && (
-                                <DropdownMenuItem asChild>
-                                    <Link
-                                        method="post"
-                                        href={route(
-                                            "bookings.approve",
-                                            booking.id
-                                        )}
-                                        className="flex items-center gap-2"
-                                    >
-                                        <Check className="h-4 w-4" />
-                                        Approve
-                                    </Link>
-                                </DropdownMenuItem>
-                            )}
-
-                            {otherMenuApprove && (
-                                <DropdownMenuItem asChild>
-                                    <Link
-                                        method="post"
-                                        href={route(
-                                            "bookings.approve",
-                                            booking.id
-                                        )}
-                                        className="flex items-center gap-2"
-                                    >
-                                        <Check className="h-4 w-4" />
-                                        Approve
-                                    </Link>
-                                </DropdownMenuItem>
-                            )}
-
-                            {providerMenuComplete && (
-                                <DropdownMenuItem asChild>
-                                    <Link
-                                        method="post"
-                                        href={route(
-                                            "bookings.complete",
-                                            booking.id
-                                        )}
-                                        className="flex items-center gap-2"
-                                    >
-                                        <CheckCheck className="h-4 w-4" />
-                                        Complete
-                                    </Link>
-                                </DropdownMenuItem>
-                            )}
-
-                            {providerMenuReschedule && (
-                                <DropdownMenuItem
-                                    onClick={() => setRescheduleOpen(true)}
-                                    className="flex items-center gap-2"
-                                >
-                                    <CalendarClock className="h-4 w-4" />
-                                    Reschedule
-                                </DropdownMenuItem>
-                            )}
-
-                            {otherMenuReschedule && (
-                                <DropdownMenuItem
-                                    onClick={() => setRescheduleOpen(true)}
-                                    className="flex items-center gap-2"
-                                >
-                                    <CalendarClock className="h-4 w-4" />
-                                    Reschedule
-                                </DropdownMenuItem>
-                            )}
-
-                            {providerMenuReject && (
-                                <AlertDialogTrigger asChild>
-                                    <DropdownMenuItem
-                                        onSelect={() =>
-                                            setConfirmAction("reject")
-                                        }
-                                        className="flex items-center gap-2 text-destructive focus:text-destructive"
-                                    >
-                                        <X className="h-4 w-4" />
-                                        Reject
-                                    </DropdownMenuItem>
-                                </AlertDialogTrigger>
-                            )}
-
-                            {providerMenuCancel && (
-                                <AlertDialogTrigger asChild>
-                                    <DropdownMenuItem
-                                        onSelect={() =>
-                                            setConfirmAction("cancel")
-                                        }
-                                        className="flex items-center gap-2 text-destructive focus:text-destructive"
-                                    >
-                                        <X className="h-4 w-4" />
-                                        Cancel
-                                    </DropdownMenuItem>
-                                </AlertDialogTrigger>
-                            )}
-
-                            {otherMenuCancel && (
-                                <AlertDialogTrigger asChild>
-                                    <DropdownMenuItem
-                                        onSelect={() =>
-                                            setConfirmAction("cancel")
-                                        }
-                                        className="flex items-center gap-2 text-destructive focus:text-destructive"
-                                    >
-                                        <X className="h-4 w-4" />
-                                        Cancel
-                                    </DropdownMenuItem>
-                                </AlertDialogTrigger>
-                            )}
-
-                            {otherMenuRate && (
-                                <DropdownMenuItem asChild>
-                                    <Link
-                                        href={route(
-                                            "reviews.create",
-                                            booking.id
-                                        )}
-                                        className="flex items-center gap-2"
-                                    >
-                                        <Star className="h-4 w-4" />
-                                        Rate service
-                                    </Link>
-                                </DropdownMenuItem>
-                            )}
-
-                            {otherMenuEditRating && booking.rating && (
-                                <DropdownMenuItem asChild>
-                                    <Link
-                                        href={route(
-                                            "reviews.edit",
-                                            booking.rating.id
-                                        )}
-                                        className="flex items-center gap-2"
-                                    >
-                                        <Pencil className="h-4 w-4" />
-                                        Edit rating
-                                    </Link>
-                                </DropdownMenuItem>
-                            )}
+                            {menu.map((kind) => (
+                                <Fragment key={kind}>
+                                    {renderMenuItem(kind)}
+                                </Fragment>
+                            ))}
                         </DropdownMenuContent>
                     </DropdownMenu>
 

@@ -1,5 +1,5 @@
 import { BookingActions } from "@/components/booking-actions";
-import type { BookingViewer } from "@/components/booking-actions";
+import type { BookingViewer } from "@/lib/booking-actions";
 import { BookingStatusBadge } from "@/components/booking-status-badge";
 import { DateTimeCell } from "@/components/date-time-cell";
 import { UserDetailsDialog } from "@/components/user-details-dialog";

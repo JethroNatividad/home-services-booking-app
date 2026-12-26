@@ -23,9 +23,14 @@ import {
 import Layout from "@/layouts/Layout";
 import { Booking } from "@/types";
 import { cn, formatMoney } from "@/lib/utils";
+import {
+    getDateRangeForPeriod,
+    summarizeBookings,
+} from "@/lib/report-summary";
+import type { ReportPeriod } from "@/lib/report-summary";
 import { Area, AreaChart, CartesianGrid, XAxis } from "recharts";
 import { DateRange } from "react-day-picker";
-import { addDays, format } from "date-fns";
+import { format } from "date-fns";
 import {
     Calendar as CalendarIcon,
     CheckCircle2,
@@ -35,34 +40,6 @@ import {
     XCircle,
 } from "lucide-react";
 import { useState } from "react";
-
-type Period = "week" | "month" | "year" | "all";
-
-const getDateRangeForPeriod = (period: Period): DateRange => {
-    const now = new Date();
-    switch (period) {
-        case "week":
-            return {
-                from: addDays(now, -7),
-                to: now,
-            };
-        case "month":
-            return {
-                from: addDays(now, -30),
-                to: now,
-            };
-        case "year":
-            return {
-                from: addDays(now, -365),
-                to: now,
-            };
-        case "all":
-            return {
-                from: new Date(0),
-                to: now,
-            };
-    }
-};
 
 const chartConfig = {
     total_bookings: {
@@ -86,95 +63,17 @@ type Props = {
 };
 
 const ReportsView = ({ title, description, bookings }: Props) => {
-    const [date, setDate] = useState<DateRange | undefined>({
-        from: addDays(new Date(), -30),
-        to: new Date(),
-    });
-    const [activePeriod, setActivePeriod] = useState<Period>("month");
+    const [date, setDate] = useState<DateRange | undefined>(() =>
+        getDateRangeForPeriod("month")
+    );
+    const [activePeriod, setActivePeriod] = useState<ReportPeriod>("month");
 
-    const handlePeriodChange = (period: Period) => {
+    const handlePeriodChange = (period: ReportPeriod) => {
         setActivePeriod(period);
         setDate(getDateRangeForPeriod(period));
     };
 
-    const filteredData = bookings
-        .filter((booking) => {
-            const bookingDate = new Date(booking.updated_at);
-            return (
-                date?.from &&
-                date?.to &&
-                bookingDate >= date.from &&
-                bookingDate <= date.to
-            );
-        })
-        .reduce(
-            (acc, booking) => {
-                const day = new Date(booking.updated_at).toDateString();
-                const existing = acc.find((item) => item.date === day);
-                const price = Number(booking.service.price) || 0;
-
-                if (existing) {
-                    existing.total_bookings += 1;
-                    if (booking.status === "completed") {
-                        existing.completed_bookings += 1;
-                        existing.completed_earnings =
-                            Number(existing.completed_earnings) + price;
-                        existing.completed_fare =
-                            Number(existing.completed_fare) +
-                            Number(booking.fare);
-                    } else if (booking.status === "canceled") {
-                        existing.canceled_bookings += 1;
-                    }
-                } else {
-                    acc.push({
-                        date: day,
-                        total_bookings: 1,
-                        completed_bookings:
-                            booking.status === "completed" ? 1 : 0,
-                        canceled_bookings:
-                            booking.status === "canceled" ? 1 : 0,
-                        completed_earnings:
-                            booking.status === "completed" ? price : 0,
-                        completed_fare:
-                            booking.status === "completed" ? booking.fare : 0,
-                    });
-                }
-
-                return acc;
-            },
-            [] as {
-                date: string;
-                total_bookings: number;
-                completed_bookings: number;
-                canceled_bookings: number;
-                completed_earnings: number;
-                completed_fare: number;
-            }[]
-        )
-        .sort(
-            (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
-        );
-
-    const totals = filteredData.reduce(
-        (acc, item) => ({
-            total_bookings: acc.total_bookings + item.total_bookings,
-            completed_bookings:
-                acc.completed_bookings + item.completed_bookings,
-            canceled_bookings: acc.canceled_bookings + item.canceled_bookings,
-            completed_earnings:
-                Number(acc.completed_earnings) +
-                Number(item.completed_earnings),
-            completed_fare:
-                Number(acc.completed_fare) + Number(item.completed_fare),
-        }),
-        {
-            total_bookings: 0,
-            completed_bookings: 0,
-            canceled_bookings: 0,
-            completed_earnings: 0,
-            completed_fare: 0,
-        }
-    );
+    const { rows: filteredData, totals } = summarizeBookings(bookings, date);
 
     const stats = [
         {
@@ -251,7 +150,7 @@ const ReportsView = ({ title, description, bookings }: Props) => {
                         ["month", "Month"],
                         ["year", "Year"],
                         ["all", "All time"],
-                    ] as [Period, string][]
+                    ] as [ReportPeriod, string][]
                 ).map(([period, label]) => (
                     <Button
                         key={period}
